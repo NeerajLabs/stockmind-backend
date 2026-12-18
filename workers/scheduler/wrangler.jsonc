@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "stockmind-scheduler-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "vars": {
+    "RUST_API_URL": "http://localhost:8080"
+  }
+}

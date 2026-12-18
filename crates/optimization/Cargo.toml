@@ -1,0 +1,13 @@
+[package]
+name = "optimization"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+shared = { path = "../shared" }
+spatial = { path = "../spatial" }
+utoipa.workspace = true
+uuid.workspace = true

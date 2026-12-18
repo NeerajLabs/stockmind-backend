@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stockmind.dev/schemas/events.schema.json",
+  "title": "StockMind Real-Time Event Envelope",
+  "description": "Versioned event envelope for WebSocket broadcasts via Cloudflare Durable Objects and the PostgreSQL transactional outbox.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_id",
+    "category",
+    "organization_id",
+    "warehouse_id",
+    "occurred_at",
+    "payload"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Unique UUIDv7 event identifier used for client-side and DO-side deduplication."
+    },
+    "seq": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Monotonically increasing warehouse-scoped sequence number assigned by the Durable Object."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "inventory.updated",
+        "inventory.reserved",
+        "inventory.released",
+        "layout.updated",
+        "task.assigned",
+        "task.accepted",
+        "task.completed",
+        "expiry.detected",
+        "worker.connected",
+        "worker.disconnected",
+        "worker.position.updated"
+      ]
+    },
+    "organization_id": { "type": "string", "format": "uuid" },
+    "warehouse_id": { "type": "string", "format": "uuid" },
+    "actor_user_id": { "type": ["string", "null"] },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "description": "Category-specific JSON payload."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "category": { "const": "inventory.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": ["product_id", "sku", "batch_id", "available_qty", "reserved_qty", "movement_type"],
+            "properties": {
+              "product_id": { "type": "string", "format": "uuid" },
+              "sku": { "type": "string" },
+              "batch_id": { "type": "string", "format": "uuid" },
+              "location_id": { "type": ["string", "null"], "format": "uuid" },
+              "available_qty": { "type": "integer", "minimum": 0 },
+              "reserved_qty": { "type": "integer", "minimum": 0 },
+              "damaged_qty": { "type": "integer", "minimum": 0 },
+              "expired_qty": { "type": "integer", "minimum": 0 },
+              "delta": { "type": "integer" },
+              "movement_type": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "category": { "const": "layout.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": ["layout_id", "version", "change_summary"],
+            "properties": {
+              "layout_id": { "type": "string", "format": "uuid" },
+              "version": { "type": "integer", "minimum": 1 },
+              "change_summary": { "type": "string" },
+              "published": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "category": { "const": "task.assigned" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": ["task_id", "status", "assigned_to_user_id", "priority"],
+            "properties": {
+              "task_id": { "type": "string", "format": "uuid" },
+              "status": { "type": "string" },
+              "assigned_to_user_id": { "type": "string" },
+              "priority": { "type": "string", "enum": ["low", "normal", "high", "urgent"] },
+              "item_count": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "category": { "const": "expiry.detected" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": ["alert_id", "severity", "batch_id", "product_id", "expiry_date"],
+            "properties": {
+              "alert_id": { "type": "string", "format": "uuid" },
+              "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+              "alert_type": { "type": "string", "enum": ["upcoming_expiry", "expired_batch", "low_stock"] },
+              "batch_id": { "type": ["string", "null"], "format": "uuid" },
+              "product_id": { "type": "string", "format": "uuid" },
+              "sku": { "type": "string" },
+              "expiry_date": { "type": ["string", "null"], "format": "date" },
+              "days_remaining": { "type": ["integer", "null"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "category": { "const": "worker.position.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "required": ["user_id", "floor", "position"],
+            "properties": {
+              "user_id": { "type": "string" },
+              "floor": { "type": "integer" },
+              "position": {
+                "type": "object",
+                "required": ["x", "y", "z"],
+                "properties": {
+                  "x": { "type": "number" },
+                  "y": { "type": "number" },
+                  "z": { "type": "number" }
+                }
+              },
+              "heading_deg": { "type": "number" },
+              "source": { "type": "string", "enum": ["client_reported"] }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

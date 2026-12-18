@@ -1,0 +1,21 @@
+{
+  "name": "@stockmind/worker-auth",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "better-auth": "^1.2.8",
+    "drizzle-orm": "^0.41.0",
+    "hono": "^4.7.6",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250405.0",
+    "typescript": "^5.8.2"
+  }
+}

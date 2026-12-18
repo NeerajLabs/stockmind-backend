@@ -1,0 +1,9 @@
+{
+  "type": "https://stockmind.dev/errors/conflict",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "Insufficient available stock for batch 01950f40-7000-7000-8000-000000000001: requested 50 units, available 18 units.",
+  "instance": "/api/v1/warehouses/01950f40-1000-7000-8000-000000000001/reservations",
+  "code": "INSUFFICIENT_STOCK",
+  "request_id": "req_01950f40999970008000000000000001"
+}

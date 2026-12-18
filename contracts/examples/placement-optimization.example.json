@@ -1,0 +1,33 @@
+{
+  "run_id": "01950f40-6000-7000-8000-000000000001",
+  "warehouse_id": "01950f40-1000-7000-8000-000000000001",
+  "strategy": "genetic_algorithm",
+  "auto_applied": false,
+  "confirmation_required": true,
+  "baseline": {
+    "strategy": "deterministic_heuristic",
+    "estimated_retrieval_cost": 148.5,
+    "storage_utilization_pct": 64.2,
+    "objective_score": 0.71,
+    "constraint_violations": 0
+  },
+  "optimized": {
+    "estimated_retrieval_cost": 112.4,
+    "storage_utilization_pct": 78.6,
+    "objective_score": 0.89,
+    "constraint_violations": 0
+  },
+  "improvement_pct": 24.31,
+  "execution_duration_ms": 18.4,
+  "recommendations": [
+    {
+      "product_id": "01950f40-5000-7000-8000-000000000001",
+      "sku": "MED-INS-001",
+      "current_location_id": "01950f40-4000-7000-8000-000000000009",
+      "recommended_location_id": "01950f40-4000-7000-8000-000000000001",
+      "recommended_location_code": "A1-S1-B1",
+      "reason": "High retrieval frequency + 12-day expiry urgency; moves 14.2m closer to Dispatch Bay 1 while respecting 4C zone constraint.",
+      "estimated_distance_saving_m": 14.2
+    }
+  ]
+}

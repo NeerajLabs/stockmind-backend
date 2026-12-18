@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "stockmind-gateway-worker",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-01",
+  "vars": {
+    "AUTH_ORIGIN": "http://localhost:8787",
+    "REALTIME_ORIGIN": "http://localhost:8788",
+    "API_ORIGIN": "http://localhost:8080"
+  }
+}

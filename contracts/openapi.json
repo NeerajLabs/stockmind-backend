@@ -1,0 +1,5066 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StockMind Intelligent Inventory & Warehouse Management API",
+    "version": "1.0.0",
+    "description": "API-first OpenAPI 3.1 specification for the StockMind multi-tenant warehouse management platform.\n\n## Conventions\n- **API Namespace:** `/api/v1/`\n- **Authentication:** `Authorization: Bearer <Better Auth JWT>` verified via JWKS and PostgreSQL live session/membership lookup.\n- **Errors:** RFC 9457 `application/problem+json` (`ProblemDetails`).\n- **Coordinate System:** Meters (`m`), right-handed Y-up (`x`=width/east, `y`=elevation/up, `z`=depth/south). Object `position` is the center of its bottom footprint.\n- **Idempotency:** Sensitive inventory mutations accept `Idempotency-Key` header (UUIDv4).\n",
+    "contact": {
+      "name": "StockMind Backend Engineering"
+    },
+    "license": {
+      "name": "MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local Rust API development server"
+    },
+    {
+      "url": "https://api.stockmind.dev",
+      "description": "Production Google Cloud Run / Cloudflare Gateway"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Health, readiness, metrics, and OpenAPI discovery"
+    },
+    {
+      "name": "Auth & Organization",
+      "description": "Verified user context, memberships, warehouse-level access, and audit logs"
+    },
+    {
+      "name": "Warehouses",
+      "description": "Multi-warehouse management and WebSocket ticket issuance"
+    },
+    {
+      "name": "Spatial Layouts",
+      "description": "2D/3D warehouse layout modeling, validation, versioning, and Three.js export"
+    },
+    {
+      "name": "Inventory",
+      "description": "Products, categories, suppliers, batches, stock transactions, reservations, CSV, and reports"
+    },
+    {
+      "name": "Route Planning",
+      "description": "BFS, Dijkstra, A* single & multi-item retrieval routing with traces and benchmarks"
+    },
+    {
+      "name": "Placement Optimization",
+      "description": "Heuristic baseline and Genetic Algorithm storage allocation with confirmation"
+    },
+    {
+      "name": "Expiry & Alerts",
+      "description": "Automated FEFO prioritization, expiry/low-stock alerts, and scheduled monitoring"
+    },
+    {
+      "name": "Retrieval Tasks",
+      "description": "Worker task lifecycle, exclusive claiming, supervisor review, and position reporting"
+    },
+    {
+      "name": "Simulation",
+      "description": "Reproducible warehouse simulation scenarios and algorithm comparisons"
+    },
+    {
+      "name": "AI Intelligence",
+      "description": "Isolated, permission-aware AI inventory assistant and pgvector RAG"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Liveness probe",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service is alive",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Readiness probe including PostgreSQL connectivity check",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Service and database are ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/openapi.json": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Retrieve live OpenAPI 3.1 JSON specification",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Operational & algorithm execution metrics snapshot",
+        "description": "Requires `audit_read` permission (`owner`, `admin`, `warehouse_manager`).",
+        "responses": {
+          "200": {
+            "description": "Runtime metrics snapshot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsSnapshot"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Auth & Organization"
+        ],
+        "summary": "Get verified current user, active organization, authoritative role, and warehouse permissions",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Verified auth context",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthContextResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/members": {
+      "get": {
+        "tags": [
+          "Auth & Organization"
+        ],
+        "summary": "List organization members and their warehouse access scopes",
+        "description": "Requires `member_manage` or `warehouse_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated organization members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedMembersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/members/{user_id}/warehouse-access": {
+      "put": {
+        "tags": [
+          "Auth & Organization"
+        ],
+        "summary": "Assign or replace warehouse-level access for a member",
+        "description": "Requires `member_manage` permission (`owner` or `admin`).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetWarehouseAccessRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated warehouse access bindings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberWarehouseAccessResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/audit-logs": {
+      "get": {
+        "tags": [
+          "Auth & Organization"
+        ],
+        "summary": "Query organization-scoped immutable audit logs",
+        "description": "Requires `audit_read` permission (`owner`, `admin`, `warehouse_manager`).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "name": "entity_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor_user_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated audit log entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAuditLogsResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses": {
+      "get": {
+        "tags": [
+          "Warehouses"
+        ],
+        "summary": "List warehouses accessible to the authenticated user in the active organization",
+        "description": "Requires `warehouse_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated warehouses",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedWarehousesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Warehouses"
+        ],
+        "summary": "Create a new warehouse in the active organization",
+        "description": "Requires `warehouse_write` permission (`owner`, `admin`, `warehouse_manager`).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWarehouseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Warehouse created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Warehouse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}": {
+      "get": {
+        "tags": [
+          "Warehouses"
+        ],
+        "summary": "Get warehouse details",
+        "description": "Requires `warehouse_read` and warehouse access.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Warehouse details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Warehouse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/realtime-token": {
+      "post": {
+        "tags": [
+          "Warehouses"
+        ],
+        "summary": "Issue short-lived (60s) WebSocket connection ticket scoped to this warehouse",
+        "description": "Requires `realtime_connect` permission and warehouse access.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed WebSocket ticket and URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RealtimeTokenResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/layouts": {
+      "get": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "List layout versions for a warehouse",
+        "description": "Requires `layout_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Layout versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WarehouseLayoutSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Create a new warehouse layout draft (validated for overlaps, bounds, and accessibility)",
+        "description": "Requires `layout_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrUpdateLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Layout created with validation summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLayout"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/layouts/{layout_id}": {
+      "get": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Get full Three.js-ready warehouse layout including objects, storage locations, and validation",
+        "description": "Requires `layout_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/LayoutIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full warehouse layout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLayout"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Update a draft warehouse layout and re-run geometric/accessibility validation",
+        "description": "Requires `layout_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/LayoutIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrUpdateLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated layout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLayout"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/layouts/{layout_id}/publish": {
+      "post": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Publish layout version as active warehouse layout (fails if layout validation has errors)",
+        "description": "Requires `layout_write` permission. Emits `layout.updated` event.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/LayoutIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published layout",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLayout"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/layouts/{layout_id}/duplicate": {
+      "post": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Duplicate an existing layout into a new editable draft version",
+        "description": "Requires `layout_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/LayoutIdPath"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Duplicated layout draft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLayout"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/layouts/validate": {
+      "post": {
+        "tags": [
+          "Spatial Layouts"
+        ],
+        "summary": "Dry-run spatial validation (overlaps, out-of-bounds, inaccessible storage locations) without saving",
+        "description": "Requires `layout_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrUpdateLayoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LayoutValidationResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categories": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "List product categories",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Create product category",
+        "description": "Requires `inventory_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created category",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/suppliers": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "List suppliers",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suppliers list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Supplier"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Create supplier",
+        "description": "Requires `inventory_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSupplierRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created supplier",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Supplier"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Search, filter, and paginate products",
+        "description": "Requires `inventory_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Search SKU, barcode, or product name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedProductsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Create a product SKU",
+        "description": "Requires `inventory_write` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/batches": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "List inventory batches in a warehouse with expiry & threshold filtering",
+        "description": "Requires `inventory_read` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expiring_within_days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "low_stock_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated batches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedBatchesResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Receive a new inventory batch into a storage location",
+        "description": "Requires `inventory_write` permission. Emits `inventory.updated` via outbox.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch created and stock movement recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryBatch"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/adjustments": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Transactionally adjust batch stock (available, damaged, or expired quantities)",
+        "description": "Requires `inventory_write` permission. Prevents negative stock and supports `Idempotency-Key`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAdjustmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated batch and recorded stock movement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockMovement"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/transfers": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Transactionally transfer stock between locations or warehouses",
+        "description": "Requires `inventory_transfer` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockTransferRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transfer completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockMovement"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/reservations": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Reserve available batch quantity atomically",
+        "description": "Requires `inventory_write` or `task_assign` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReservationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reservation created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReservation"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/reservations/{reservation_id}/release": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Release an active stock reservation back to available quantity",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "reservation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservation released",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockReservation"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/movements": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "List stock movement history for a warehouse",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated stock movements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedMovementsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/inventory/import-csv": {
+      "post": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Import products and/or batches from CSV",
+        "description": "Requires `inventory_import_export` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Import summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsvImportResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/inventory/export-csv": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Export warehouse inventory batches as CSV",
+        "description": "Requires `inventory_import_export` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV export",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/inventory/report": {
+      "get": {
+        "tags": [
+          "Inventory"
+        ],
+        "summary": "Aggregated inventory valuation, stock health, and expiry breakdown report",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Warehouse inventory report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/routes/plan": {
+      "post": {
+        "tags": [
+          "Route Planning"
+        ],
+        "summary": "Compute single-product retrieval route using BFS, Dijkstra, or A*",
+        "description": "Requires `pathfinding_run` permission. Routes terminate at adjacent accessible aisle cells rather than inside racks.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutePlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Computed route and metrics (with optional step-by-step animation trace)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutePlanResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/routes/multi-item": {
+      "post": {
+        "tags": [
+          "Route Planning"
+        ],
+        "summary": "Compute ordered multi-product retrieval route across multiple storage locations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MultiItemRouteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Multi-stop retrieval route and segment metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiItemRouteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/routes/benchmark": {
+      "post": {
+        "tags": [
+          "Route Planning"
+        ],
+        "summary": "Compare BFS, Dijkstra, and A* on identical warehouse layout & retrieval pairs",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RouteBenchmarkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reproducible side-by-side algorithm measurements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouteBenchmarkResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/optimization/placement": {
+      "post": {
+        "tags": [
+          "Placement Optimization"
+        ],
+        "summary": "Run product placement optimization (heuristic baseline + Genetic Algorithm)",
+        "description": "Requires `optimization_run` permission. Never automatically relocates inventory.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlacementOptimizationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Placement recommendations, constraints, and baseline comparison",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlacementOptimizationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/optimization/runs/{run_id}/confirm": {
+      "post": {
+        "tags": [
+          "Placement Optimization"
+        ],
+        "summary": "Explicitly confirm and apply approved placement recommendations",
+        "description": "Requires `optimization_apply` permission (`owner`, `admin`, `warehouse_manager`).",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPlacementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Confirmed relocations applied transactionally",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmPlacementResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/alerts": {
+      "get": {
+        "tags": [
+          "Expiry & Alerts"
+        ],
+        "summary": "List expiry and low-stock alerts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "acknowledged",
+                "resolved"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated alerts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedAlertsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/alerts/{alert_id}/acknowledge": {
+      "post": {
+        "tags": [
+          "Expiry & Alerts"
+        ],
+        "summary": "Acknowledge an open alert",
+        "description": "Requires `alert_manage` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert acknowledged",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/alerts/{alert_id}/resolve": {
+      "post": {
+        "tags": [
+          "Expiry & Alerts"
+        ],
+        "summary": "Resolve an alert",
+        "description": "Requires `alert_manage` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alert resolved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alert"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/fefo-recommendations": {
+      "get": {
+        "tags": [
+          "Expiry & Alerts"
+        ],
+        "summary": "Retrieve FEFO (First Expired, First Out) prioritized batch retrieval list",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "FEFO prioritized batches",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FefoRecommendation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/internal/automation/expiry-check": {
+      "post": {
+        "tags": [
+          "Expiry & Alerts"
+        ],
+        "summary": "Internal HMAC-authenticated endpoint invoked by Cloudflare Scheduler for idempotent expiry & low-stock checks",
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScheduledExpiryCheckRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Idempotent sweep summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledExpiryCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks": {
+      "get": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "List retrieval tasks in a warehouse",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "assigned",
+                "accepted",
+                "in_progress",
+                "completed",
+                "reviewed",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/PageParam"
+          },
+          {
+            "$ref": "#/components/parameters/PerPageParam"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated tasks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedTasksResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Create a retrieval task with atomic FEFO/batch stock reservation",
+        "description": "Requires `task_assign` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Task created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks/{task_id}/accept": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Atomically claim/accept an exclusive retrieval task (prevents double-claiming)",
+        "description": "Requires `task_execute` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/TaskIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks/{task_id}/progress": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Update retrieval task progress / picked items",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/TaskIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTaskProgressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks/{task_id}/complete": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Confirm retrieval and complete task (consumes reserved stock transactionally)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/TaskIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task completed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks/{task_id}/cancel": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Cancel task and release any active stock reservations",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/TaskIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Task cancelled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/tasks/{task_id}/review": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Supervisor review of a completed retrieval task",
+        "description": "Requires `task_review` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/TaskIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewTaskRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Task reviewed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetrievalTask"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/workers/position": {
+      "post": {
+        "tags": [
+          "Retrieval Tasks"
+        ],
+        "summary": "Report explicit client-provided worker position in warehouse coordinates",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportWorkerPositionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Position accepted and queued for room broadcast"
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/simulations": {
+      "post": {
+        "tags": [
+          "Simulation"
+        ],
+        "summary": "Run a reproducible warehouse simulation & algorithm comparison scenario",
+        "description": "Requires `simulation_run` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Simulation metrics, algorithm comparisons, and optional execution traces",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SimulationResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/warehouses/{warehouse_id}/ai/query": {
+      "post": {
+        "tags": [
+          "AI Intelligence"
+        ],
+        "summary": "Ask natural-language inventory, expiry, location, or optimization questions",
+        "description": "Requires `ai_query` permission. Uses live authorized PostgreSQL queries for exact stock/expiry numbers\nand pgvector RAG for uploaded organizational documents. Works without external AI keys in deterministic mode.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          },
+          {
+            "$ref": "#/components/parameters/WarehouseIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AiQueryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI response separating verified database facts from generated explanation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiQueryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ai/documents": {
+      "post": {
+        "tags": [
+          "AI Intelligence"
+        ],
+        "summary": "Upload or index an organizational knowledge document for RAG",
+        "description": "Requires `ai_document_manage` permission.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OrganizationHeader"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document indexed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiDocumentSummary"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Better Auth EdDSA/RS256 JWT issued by `/api/auth/token`."
+      },
+      "internalHmac": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Internal-Signature",
+        "description": "HMAC-SHA256 signature for internal Worker-to-API endpoints."
+      }
+    },
+    "parameters": {
+      "OrganizationHeader": {
+        "name": "X-Organization-Id",
+        "in": "header",
+        "required": false,
+        "description": "Optional target organization UUID when user belongs to multiple organizations. Always verified server-side.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "WarehouseIdPath": {
+        "name": "warehouse_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "LayoutIdPath": {
+        "name": "layout_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "TaskIdPath": {
+        "name": "task_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "PageParam": {
+        "name": "page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
+      },
+      "PerPageParam": {
+        "name": "per_page",
+        "in": "query",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 25
+        }
+      },
+      "IdempotencyKeyHeader": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Validation error",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Missing or invalid authentication",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Insufficient role permissions or cross-tenant/warehouse restriction",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Business state or concurrency conflict (e.g. negative stock, double-claimed task)",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      },
+      "Unprocessable": {
+        "description": "Semantic or geometric validation failure",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ProblemDetails"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ProblemDetails": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "errors": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "message"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "PaginationMeta": {
+        "type": "object",
+        "required": [
+          "page",
+          "per_page",
+          "total_items",
+          "total_pages"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "per_page": {
+            "type": "integer"
+          },
+          "total_items": {
+            "type": "integer"
+          },
+          "total_pages": {
+            "type": "integer"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "timestamp"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReadinessResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "database",
+          "timestamp"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "degraded"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "disconnected"
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MetricsSnapshot": {
+        "type": "object",
+        "required": [
+          "uptime_seconds",
+          "total_requests",
+          "pathfinding_runs",
+          "optimization_runs",
+          "outbox_pending"
+        ],
+        "properties": {
+          "uptime_seconds": {
+            "type": "integer"
+          },
+          "total_requests": {
+            "type": "integer"
+          },
+          "pathfinding_runs": {
+            "type": "integer"
+          },
+          "avg_pathfinding_ms": {
+            "type": "number"
+          },
+          "optimization_runs": {
+            "type": "integer"
+          },
+          "outbox_pending": {
+            "type": "integer"
+          },
+          "outbox_failed": {
+            "type": "integer"
+          }
+        }
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "admin",
+          "warehouse_manager",
+          "supervisor",
+          "worker"
+        ]
+      },
+      "AuthContextResponse": {
+        "type": "object",
+        "required": [
+          "user_id",
+          "organization_id",
+          "role",
+          "permissions",
+          "allowed_warehouse_ids"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "allowed_warehouse_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "OrganizationMember": {
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "role",
+          "warehouse_ids"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "warehouse_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "PaginatedMembersResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrganizationMember"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "SetWarehouseAccessRequest": {
+        "type": "object",
+        "required": [
+          "warehouse_ids"
+        ],
+        "properties": {
+          "warehouse_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "MemberWarehouseAccessResponse": {
+        "type": "object",
+        "required": [
+          "user_id",
+          "organization_id",
+          "warehouse_ids"
+        ],
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "AuditLogEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "actor_user_id",
+          "operation",
+          "entity_type",
+          "entity_id",
+          "occurred_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actor_user_id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "entity_type": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "before_value": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "after_value": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginatedAuditLogsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditLogEntry"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "Point3D": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          }
+        }
+      },
+      "Dimensions3D": {
+        "type": "object",
+        "required": [
+          "width_m",
+          "height_m",
+          "depth_m"
+        ],
+        "properties": {
+          "width_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "height_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "depth_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      },
+      "Rotation3D": {
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "properties": {
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "z": {
+            "type": "number"
+          }
+        }
+      },
+      "GridCoord": {
+        "type": "object",
+        "required": [
+          "floor",
+          "col",
+          "row"
+        ],
+        "properties": {
+          "floor": {
+            "type": "integer"
+          },
+          "col": {
+            "type": "integer"
+          },
+          "row": {
+            "type": "integer"
+          }
+        }
+      },
+      "Warehouse": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "code",
+          "name",
+          "width_m",
+          "height_m",
+          "depth_m",
+          "floors_count",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "width_m": {
+            "type": "number"
+          },
+          "height_m": {
+            "type": "number"
+          },
+          "depth_m": {
+            "type": "number"
+          },
+          "floors_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CreateWarehouseRequest": {
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "width_m",
+          "height_m",
+          "depth_m"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 32
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "default": "UTC"
+          },
+          "width_m": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 500
+          },
+          "height_m": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "depth_m": {
+            "type": "number",
+            "minimum": 2,
+            "maximum": 500
+          },
+          "floors_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 1
+          }
+        }
+      },
+      "PaginatedWarehousesResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Warehouse"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "RealtimeTokenResponse": {
+        "type": "object",
+        "required": [
+          "ticket",
+          "expires_at",
+          "websocket_url"
+        ],
+        "properties": {
+          "ticket": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "websocket_url": {
+            "type": "string"
+          }
+        }
+      },
+      "SpatialObjectType": {
+        "type": "string",
+        "enum": [
+          "zone",
+          "aisle",
+          "rack",
+          "shelf",
+          "bin",
+          "entrance",
+          "exit",
+          "loading_area",
+          "restricted_area",
+          "walkable_space",
+          "obstacle"
+        ]
+      },
+      "SpatialObject": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "object_type",
+          "floor",
+          "position",
+          "dimensions",
+          "rotation_deg",
+          "walkable",
+          "restricted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "object_type": {
+            "$ref": "#/components/schemas/SpatialObjectType"
+          },
+          "floor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "parent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/Dimensions3D"
+          },
+          "rotation_deg": {
+            "$ref": "#/components/schemas/Rotation3D"
+          },
+          "walkable": {
+            "type": "boolean"
+          },
+          "restricted": {
+            "type": "boolean"
+          },
+          "max_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max_volume_m3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "shelves_count": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      },
+      "StorageLocation": {
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "floor",
+          "shelf_level",
+          "bin_index",
+          "position",
+          "dimensions",
+          "access_point",
+          "capacity_units",
+          "occupied_units",
+          "is_restricted"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "rack_object_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "floor": {
+            "type": "integer"
+          },
+          "shelf_level": {
+            "type": "integer"
+          },
+          "bin_index": {
+            "type": "integer"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/Dimensions3D"
+          },
+          "access_point": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "capacity_units": {
+            "type": "integer"
+          },
+          "occupied_units": {
+            "type": "integer"
+          },
+          "max_weight_kg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "is_restricted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LayoutValidationIssue": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "object_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "LayoutValidationResult": {
+        "type": "object",
+        "required": [
+          "valid",
+          "errors",
+          "warnings"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LayoutValidationIssue"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LayoutValidationIssue"
+            }
+          }
+        }
+      },
+      "GridConfiguration": {
+        "type": "object",
+        "required": [
+          "cell_size_m",
+          "cols",
+          "rows",
+          "floors",
+          "floor_height_m"
+        ],
+        "properties": {
+          "cell_size_m": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 5
+          },
+          "cols": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "integer"
+          },
+          "floors": {
+            "type": "integer"
+          },
+          "floor_height_m": {
+            "type": "number"
+          }
+        }
+      },
+      "WarehouseLayoutSummary": {
+        "type": "object",
+        "required": [
+          "layout_id",
+          "warehouse_id",
+          "version",
+          "name",
+          "is_active",
+          "created_at"
+        ],
+        "properties": {
+          "layout_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "WarehouseLayout": {
+        "type": "object",
+        "required": [
+          "layout_id",
+          "warehouse_id",
+          "organization_id",
+          "version",
+          "name",
+          "is_active",
+          "dimensions",
+          "grid",
+          "objects",
+          "storage_locations",
+          "validation"
+        ],
+        "properties": {
+          "layout_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "is_active": {
+            "type": "boolean"
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/Dimensions3D"
+          },
+          "grid": {
+            "$ref": "#/components/schemas/GridConfiguration"
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpatialObject"
+            }
+          },
+          "storage_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageLocation"
+            }
+          },
+          "validation": {
+            "$ref": "#/components/schemas/LayoutValidationResult"
+          }
+        }
+      },
+      "CreateOrUpdateLayoutRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "cell_size_m",
+          "objects"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "cell_size_m": {
+            "type": "number",
+            "default": 1
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpatialObject"
+            }
+          },
+          "storage_locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorageLocation"
+            }
+          }
+        }
+      },
+      "Category": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateCategoryRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Supplier": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "CreateSupplierRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "sku",
+          "name",
+          "low_stock_threshold",
+          "expiry_warning_days",
+          "weight_kg",
+          "volume_m3"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "low_stock_threshold": {
+            "type": "integer"
+          },
+          "expiry_warning_days": {
+            "type": "integer"
+          },
+          "weight_kg": {
+            "type": "number"
+          },
+          "volume_m3": {
+            "type": "number"
+          },
+          "retrieval_frequency": {
+            "type": "number"
+          }
+        }
+      },
+      "CreateProductRequest": {
+        "type": "object",
+        "required": [
+          "sku",
+          "name"
+        ],
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "category_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "supplier_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "low_stock_threshold": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 10
+          },
+          "expiry_warning_days": {
+            "type": "integer",
+            "minimum": 1,
+            "default": 14
+          },
+          "weight_kg": {
+            "type": "number",
+            "minimum": 0,
+            "default": 1
+          },
+          "volume_m3": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0.05
+          }
+        }
+      },
+      "PaginatedProductsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "InventoryBatch": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "warehouse_id",
+          "product_id",
+          "batch_number",
+          "available_qty",
+          "reserved_qty",
+          "damaged_qty",
+          "expired_qty"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "batch_number": {
+            "type": "string"
+          },
+          "manufacturing_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "available_qty": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "damaged_qty": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expired_qty": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CreateBatchRequest": {
+        "type": "object",
+        "required": [
+          "product_id",
+          "batch_number",
+          "initial_qty"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "batch_number": {
+            "type": "string"
+          },
+          "manufacturing_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "initial_qty": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "PaginatedBatchesResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryBatch"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "StockAdjustmentRequest": {
+        "type": "object",
+        "required": [
+          "batch_id",
+          "adjustment_type",
+          "quantity_delta",
+          "reason"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adjustment_type": {
+            "type": "string",
+            "enum": [
+              "restock",
+              "pick",
+              "damage",
+              "expire",
+              "correction"
+            ]
+          },
+          "quantity_delta": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "StockTransferRequest": {
+        "type": "object",
+        "required": [
+          "batch_id",
+          "to_location_id",
+          "quantity"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "to_warehouse_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "to_location_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StockMovement": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "warehouse_id",
+          "batch_id",
+          "movement_type",
+          "quantity_delta",
+          "actor_user_id",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "movement_type": {
+            "type": "string"
+          },
+          "quantity_delta": {
+            "type": "integer"
+          },
+          "from_location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "to_location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "actor_user_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginatedMovementsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockMovement"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "CreateReservationRequest": {
+        "type": "object",
+        "required": [
+          "batch_id",
+          "quantity"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "task_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "StockReservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "batch_id",
+          "quantity",
+          "status",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "task_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "consumed",
+              "released"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CsvImportResult": {
+        "type": "object",
+        "required": [
+          "imported_rows",
+          "skipped_rows",
+          "errors"
+        ],
+        "properties": {
+          "imported_rows": {
+            "type": "integer"
+          },
+          "skipped_rows": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "InventoryReport": {
+        "type": "object",
+        "required": [
+          "warehouse_id",
+          "total_products",
+          "total_batches",
+          "total_available_units",
+          "total_reserved_units",
+          "total_damaged_units",
+          "total_expired_units",
+          "expiring_soon_batches",
+          "low_stock_products"
+        ],
+        "properties": {
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total_products": {
+            "type": "integer"
+          },
+          "total_batches": {
+            "type": "integer"
+          },
+          "total_available_units": {
+            "type": "integer"
+          },
+          "total_reserved_units": {
+            "type": "integer"
+          },
+          "total_damaged_units": {
+            "type": "integer"
+          },
+          "total_expired_units": {
+            "type": "integer"
+          },
+          "expiring_soon_batches": {
+            "type": "integer"
+          },
+          "low_stock_products": {
+            "type": "integer"
+          }
+        }
+      },
+      "PathfindingAlgorithm": {
+        "type": "string",
+        "enum": [
+          "bfs",
+          "dijkstra",
+          "a_star"
+        ]
+      },
+      "RoutePlanRequest": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "start",
+          "destination_location_id"
+        ],
+        "properties": {
+          "algorithm": {
+            "$ref": "#/components/schemas/PathfindingAlgorithm"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "destination_location_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "include_trace": {
+            "type": "boolean",
+            "default": false
+          },
+          "allow_diagonal": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "AlgorithmTraceStep": {
+        "type": "object",
+        "required": [
+          "step",
+          "current",
+          "frontier_size",
+          "explored_count",
+          "newly_explored",
+          "frontier_snapshot"
+        ],
+        "properties": {
+          "step": {
+            "type": "integer"
+          },
+          "current": {
+            "$ref": "#/components/schemas/GridCoord"
+          },
+          "frontier_size": {
+            "type": "integer"
+          },
+          "explored_count": {
+            "type": "integer"
+          },
+          "newly_explored": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GridCoord"
+            }
+          },
+          "frontier_snapshot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GridCoord"
+            }
+          }
+        }
+      },
+      "RouteDestinationInfo": {
+        "type": "object",
+        "required": [
+          "location_id",
+          "location_code",
+          "retrieval_position"
+        ],
+        "properties": {
+          "location_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "location_code": {
+            "type": "string"
+          },
+          "retrieval_position": {
+            "$ref": "#/components/schemas/Point3D"
+          }
+        }
+      },
+      "RoutePlanResponse": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "status",
+          "layout_version",
+          "warehouse_id",
+          "start",
+          "destination",
+          "path",
+          "total_distance_m",
+          "path_cost",
+          "explored_nodes",
+          "execution_duration_ms"
+        ],
+        "properties": {
+          "algorithm": {
+            "$ref": "#/components/schemas/PathfindingAlgorithm"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "unreachable",
+              "invalid_start"
+            ]
+          },
+          "layout_version": {
+            "type": "integer"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/RouteDestinationInfo"
+          },
+          "path": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point3D"
+            }
+          },
+          "total_distance_m": {
+            "type": "number"
+          },
+          "path_cost": {
+            "type": "number"
+          },
+          "explored_nodes": {
+            "type": "integer"
+          },
+          "execution_duration_ms": {
+            "type": "number"
+          },
+          "trace": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/AlgorithmTraceStep"
+            }
+          }
+        }
+      },
+      "MultiItemRouteRequest": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "start",
+          "destination_location_ids"
+        ],
+        "properties": {
+          "algorithm": {
+            "$ref": "#/components/schemas/PathfindingAlgorithm"
+          },
+          "start": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "destination_location_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "return_to_start": {
+            "type": "boolean",
+            "default": false
+          },
+          "include_trace": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "MultiItemRouteResponse": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "status",
+          "layout_version",
+          "ordered_stops",
+          "segments",
+          "total_distance_m",
+          "total_explored_nodes",
+          "total_execution_duration_ms"
+        ],
+        "properties": {
+          "algorithm": {
+            "$ref": "#/components/schemas/PathfindingAlgorithm"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "found",
+              "partial_unreachable",
+              "unreachable"
+            ]
+          },
+          "layout_version": {
+            "type": "integer"
+          },
+          "ordered_stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RouteDestinationInfo"
+            }
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoutePlanResponse"
+            }
+          },
+          "total_distance_m": {
+            "type": "number"
+          },
+          "total_explored_nodes": {
+            "type": "integer"
+          },
+          "total_execution_duration_ms": {
+            "type": "number"
+          }
+        }
+      },
+      "RouteBenchmarkRequest": {
+        "type": "object",
+        "required": [
+          "start",
+          "destination_location_ids"
+        ],
+        "properties": {
+          "start": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "destination_location_ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 25,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "AlgorithmBenchmarkEntry": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "status",
+          "total_distance_m",
+          "path_cost",
+          "explored_nodes",
+          "execution_duration_ms"
+        ],
+        "properties": {
+          "algorithm": {
+            "$ref": "#/components/schemas/PathfindingAlgorithm"
+          },
+          "status": {
+            "type": "string"
+          },
+          "total_distance_m": {
+            "type": "number"
+          },
+          "path_cost": {
+            "type": "number"
+          },
+          "explored_nodes": {
+            "type": "integer"
+          },
+          "execution_duration_ms": {
+            "type": "number"
+          }
+        }
+      },
+      "RouteBenchmarkResponse": {
+        "type": "object",
+        "required": [
+          "warehouse_id",
+          "layout_version",
+          "results"
+        ],
+        "properties": {
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "layout_version": {
+            "type": "integer"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlgorithmBenchmarkEntry"
+            }
+          }
+        }
+      },
+      "PlacementOptimizationRequest": {
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "heuristic",
+              "genetic_algorithm"
+            ],
+            "default": "genetic_algorithm"
+          },
+          "weight_distance": {
+            "type": "number",
+            "default": 0.45
+          },
+          "weight_expiry_urgency": {
+            "type": "number",
+            "default": 0.35
+          },
+          "weight_utilization": {
+            "type": "number",
+            "default": 0.2
+          },
+          "population_size": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "default": 40
+          },
+          "generations": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 200,
+            "default": 50
+          },
+          "seed": {
+            "type": "integer",
+            "default": 42
+          }
+        }
+      },
+      "OptimizationMetrics": {
+        "type": "object",
+        "required": [
+          "strategy",
+          "estimated_retrieval_cost",
+          "storage_utilization_pct",
+          "objective_score",
+          "constraint_violations"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string"
+          },
+          "estimated_retrieval_cost": {
+            "type": "number"
+          },
+          "storage_utilization_pct": {
+            "type": "number"
+          },
+          "objective_score": {
+            "type": "number"
+          },
+          "constraint_violations": {
+            "type": "integer"
+          }
+        }
+      },
+      "PlacementRecommendation": {
+        "type": "object",
+        "required": [
+          "product_id",
+          "sku",
+          "recommended_location_id",
+          "recommended_location_code",
+          "reason",
+          "estimated_distance_saving_m"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "current_location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "recommended_location_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recommended_location_code": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "estimated_distance_saving_m": {
+            "type": "number"
+          }
+        }
+      },
+      "PlacementOptimizationResponse": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "warehouse_id",
+          "strategy",
+          "auto_applied",
+          "confirmation_required",
+          "baseline",
+          "optimized",
+          "improvement_pct",
+          "execution_duration_ms",
+          "recommendations"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "strategy": {
+            "type": "string"
+          },
+          "auto_applied": {
+            "type": "boolean"
+          },
+          "confirmation_required": {
+            "type": "boolean"
+          },
+          "baseline": {
+            "$ref": "#/components/schemas/OptimizationMetrics"
+          },
+          "optimized": {
+            "$ref": "#/components/schemas/OptimizationMetrics"
+          },
+          "improvement_pct": {
+            "type": "number"
+          },
+          "execution_duration_ms": {
+            "type": "number"
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlacementRecommendation"
+            }
+          }
+        }
+      },
+      "ConfirmPlacementRequest": {
+        "type": "object",
+        "required": [
+          "approved_product_ids"
+        ],
+        "properties": {
+          "approved_product_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        }
+      },
+      "ConfirmPlacementResponse": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "applied_count"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applied_count": {
+            "type": "integer"
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "warehouse_id",
+          "alert_type",
+          "severity",
+          "status",
+          "message",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "batch_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "alert_type": {
+            "type": "string",
+            "enum": [
+              "upcoming_expiry",
+              "expired_batch",
+              "low_stock"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "acknowledged",
+              "resolved"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginatedAlertsResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "FefoRecommendation": {
+        "type": "object",
+        "required": [
+          "batch_id",
+          "product_id",
+          "sku",
+          "batch_number",
+          "available_qty",
+          "priority_rank"
+        ],
+        "properties": {
+          "batch_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "batch_number": {
+            "type": "string"
+          },
+          "location_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "expiry_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "days_until_expiry": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "available_qty": {
+            "type": "integer"
+          },
+          "priority_rank": {
+            "type": "integer"
+          }
+        }
+      },
+      "ScheduledExpiryCheckRequest": {
+        "type": "object",
+        "required": [
+          "execution_key"
+        ],
+        "properties": {
+          "execution_key": {
+            "type": "string"
+          },
+          "warehouse_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ScheduledExpiryCheckResponse": {
+        "type": "object",
+        "required": [
+          "execution_key",
+          "deduplicated",
+          "alerts_created",
+          "warehouses_scanned"
+        ],
+        "properties": {
+          "execution_key": {
+            "type": "string"
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "alerts_created": {
+            "type": "integer"
+          },
+          "warehouses_scanned": {
+            "type": "integer"
+          }
+        }
+      },
+      "RetrievalTask": {
+        "type": "object",
+        "required": [
+          "id",
+          "organization_id",
+          "warehouse_id",
+          "status",
+          "priority",
+          "items",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organization_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigned_to_user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "assigned",
+              "accepted",
+              "in_progress",
+              "completed",
+              "reviewed",
+              "cancelled"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "product_id",
+                "batch_id",
+                "quantity",
+                "picked_quantity"
+              ],
+              "properties": {
+                "product_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "batch_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "location_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "picked_quantity": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PaginatedTasksResponse": {
+        "type": "object",
+        "required": [
+          "data",
+          "meta"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RetrievalTask"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PaginationMeta"
+          }
+        }
+      },
+      "CreateTaskRequest": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "assigned_to_user_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "low",
+              "normal",
+              "high",
+              "urgent"
+            ],
+            "default": "normal"
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "batch_id",
+                "quantity"
+              ],
+              "properties": {
+                "batch_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "UpdateTaskProgressRequest": {
+        "type": "object",
+        "required": [
+          "picked_items"
+        ],
+        "properties": {
+          "picked_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "batch_id",
+                "picked_quantity"
+              ],
+              "properties": {
+                "batch_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "picked_quantity": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "ReviewTaskRequest": {
+        "type": "object",
+        "required": [
+          "approved"
+        ],
+        "properties": {
+          "approved": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ReportWorkerPositionRequest": {
+        "type": "object",
+        "required": [
+          "floor",
+          "position"
+        ],
+        "properties": {
+          "floor": {
+            "type": "integer"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Point3D"
+          },
+          "heading_deg": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "SimulationRequest": {
+        "type": "object",
+        "required": [
+          "scenario_name",
+          "seed",
+          "num_products",
+          "num_tasks",
+          "num_workers"
+        ],
+        "properties": {
+          "scenario_name": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "grid_cols": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "default": 30
+          },
+          "grid_rows": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "default": 20
+          },
+          "obstacle_density": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.4,
+            "default": 0.15
+          },
+          "num_products": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "num_tasks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "num_workers": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "include_traces": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "SimulationResult": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "measurement_type",
+          "scenario_name",
+          "seed",
+          "route_comparisons",
+          "placement_comparison",
+          "completed_tasks",
+          "estimated_efficiency_pct"
+        ],
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "measurement_type": {
+            "type": "string",
+            "enum": [
+              "simulated_estimate"
+            ]
+          },
+          "scenario_name": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "completed_tasks": {
+            "type": "integer"
+          },
+          "storage_utilization_pct": {
+            "type": "number"
+          },
+          "constraint_violations": {
+            "type": "integer"
+          },
+          "estimated_efficiency_pct": {
+            "type": "number"
+          },
+          "route_comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "algorithm",
+                "total_distance_m",
+                "avg_distance_m",
+                "total_explored_nodes",
+                "execution_duration_ms"
+              ],
+              "properties": {
+                "algorithm": {
+                  "$ref": "#/components/schemas/PathfindingAlgorithm"
+                },
+                "total_distance_m": {
+                  "type": "number"
+                },
+                "avg_distance_m": {
+                  "type": "number"
+                },
+                "total_explored_nodes": {
+                  "type": "integer"
+                },
+                "execution_duration_ms": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "placement_comparison": {
+            "$ref": "#/components/schemas/PlacementOptimizationResponse"
+          }
+        }
+      },
+      "AiQueryRequest": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 2000
+          }
+        }
+      },
+      "AiQueryResponse": {
+        "type": "object",
+        "required": [
+          "answer",
+          "provider",
+          "verified_data",
+          "rag_sources",
+          "generated_explanation_only"
+        ],
+        "properties": {
+          "answer": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "verified_data": {
+            "type": "object"
+          },
+          "rag_sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "document_id",
+                "title",
+                "excerpt"
+              ],
+              "properties": {
+                "document_id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "excerpt": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "generated_explanation_only": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IngestDocumentRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "content"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "warehouse_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "AiDocumentSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "chunk_count",
+          "created_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "chunk_count": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

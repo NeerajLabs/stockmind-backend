@@ -1,0 +1,118 @@
+{
+  "warehouse_id": "01950f40-1000-7000-8000-000000000001",
+  "organization_id": "01950f40-0000-7000-8000-000000000001",
+  "layout_id": "01950f40-2000-7000-8000-000000000001",
+  "version": 3,
+  "is_active": true,
+  "coordinate_system": {
+    "units": "meters",
+    "axes": "right_handed_y_up",
+    "origin": "floor_0_north_west_corner",
+    "position_anchor": "base_center"
+  },
+  "dimensions": {
+    "width_m": 40.0,
+    "height_m": 10.0,
+    "depth_m": 30.0
+  },
+  "grid": {
+    "cell_size_m": 1.0,
+    "cols": 40,
+    "rows": 30,
+    "floors": 1,
+    "floor_height_m": 10.0
+  },
+  "objects": [
+    {
+      "id": "01950f40-3000-7000-8000-000000000001",
+      "code": "ENT-MAIN",
+      "name": "Main Worker Entrance",
+      "object_type": "entrance",
+      "floor": 0,
+      "position": { "x": 2.0, "y": 0.0, "z": 2.0 },
+      "dimensions": { "width_m": 2.0, "height_m": 3.0, "depth_m": 2.0 },
+      "rotation_deg": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "walkable": true,
+      "restricted": false,
+      "metadata": { "color_hex": "#22c55e" }
+    },
+    {
+      "id": "01950f40-3000-7000-8000-000000000002",
+      "code": "LOAD-01",
+      "name": "Dispatch Loading Bay 1",
+      "object_type": "loading_area",
+      "floor": 0,
+      "position": { "x": 37.0, "y": 0.0, "z": 4.0 },
+      "dimensions": { "width_m": 4.0, "height_m": 3.5, "depth_m": 6.0 },
+      "rotation_deg": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "walkable": true,
+      "restricted": false,
+      "metadata": { "color_hex": "#3b82f6" }
+    },
+    {
+      "id": "01950f40-3000-7000-8000-000000000003",
+      "code": "ZONE-COLD",
+      "name": "Cold Storage Zone",
+      "object_type": "zone",
+      "floor": 0,
+      "position": { "x": 14.0, "y": 0.0, "z": 12.0 },
+      "dimensions": { "width_m": 16.0, "height_m": 6.0, "depth_m": 12.0 },
+      "rotation_deg": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "walkable": true,
+      "restricted": false,
+      "metadata": { "temperature_c": 4.0, "color_hex": "#06b6d4" }
+    },
+    {
+      "id": "01950f40-3000-7000-8000-000000000004",
+      "code": "RACK-A1",
+      "name": "Pallet Rack A1",
+      "object_type": "rack",
+      "floor": 0,
+      "parent_id": "01950f40-3000-7000-8000-000000000003",
+      "position": { "x": 10.0, "y": 0.0, "z": 9.0 },
+      "dimensions": { "width_m": 4.0, "height_m": 4.5, "depth_m": 1.5 },
+      "rotation_deg": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "walkable": false,
+      "restricted": false,
+      "max_weight_kg": 2500.0,
+      "max_volume_m3": 18.0,
+      "shelves_count": 3,
+      "metadata": { "color_hex": "#f59e0b" }
+    },
+    {
+      "id": "01950f40-3000-7000-8000-000000000005",
+      "code": "HAZ-01",
+      "name": "Restricted Biohazard Containment",
+      "object_type": "restricted_area",
+      "floor": 0,
+      "position": { "x": 28.0, "y": 0.0, "z": 22.0 },
+      "dimensions": { "width_m": 4.0, "height_m": 3.0, "depth_m": 4.0 },
+      "rotation_deg": { "x": 0.0, "y": 0.0, "z": 0.0 },
+      "walkable": false,
+      "restricted": true,
+      "metadata": { "color_hex": "#ef4444" }
+    }
+  ],
+  "storage_locations": [
+    {
+      "id": "01950f40-4000-7000-8000-000000000001",
+      "code": "A1-S1-B1",
+      "rack_object_id": "01950f40-3000-7000-8000-000000000004",
+      "floor": 0,
+      "shelf_level": 1,
+      "bin_index": 1,
+      "position": { "x": 9.0, "y": 0.2, "z": 9.0 },
+      "dimensions": { "width_m": 1.2, "height_m": 1.2, "depth_m": 1.5 },
+      "access_point": { "x": 9.0, "y": 0.0, "z": 10.5 },
+      "capacity_units": 120,
+      "occupied_units": 48,
+      "max_weight_kg": 400.0,
+      "is_restricted": false
+    }
+  ],
+  "validation": {
+    "valid": true,
+    "errors": [],
+    "warnings": []
+  }
+}

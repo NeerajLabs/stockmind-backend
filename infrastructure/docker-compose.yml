@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: stockmind-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: stockmind
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../supabase/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stockmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rust-api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: stockmind-rust-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      HOST: 0.0.0.0
+      PORT: 8080
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/stockmind
+      BETTER_AUTH_JWKS_URL: http://host.docker.internal:8787/api/auth/jwks
+      BETTER_AUTH_ISSUER: http://localhost:8787
+      BETTER_AUTH_AUDIENCE: stockmind-api
+      REALTIME_WORKER_URL: http://host.docker.internal:8788
+      AI_PROVIDER: none
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

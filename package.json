@@ -1,0 +1,25 @@
+{
+  "name": "stockmind-backend",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "workers/*",
+    "contracts"
+  ],
+  "scripts": {
+    "contracts:generate": "cargo run --bin generate-openapi",
+    "contracts:ts": "bun run --cwd contracts generate:types",
+    "auth:dev": "bun run --cwd workers/auth dev",
+    "realtime:dev": "bun run --cwd workers/realtime dev",
+    "scheduler:dev": "bun run --cwd workers/scheduler dev",
+    "gateway:dev": "bun run --cwd workers/gateway dev",
+    "test:workers": "bun test workers/",
+    "test:rust": "cargo test --workspace",
+    "test": "bun run test:rust && bun run test:workers"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250405.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.10.0"
+  }
+}

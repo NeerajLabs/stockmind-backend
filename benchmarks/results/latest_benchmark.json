@@ -1,0 +1,1796 @@
+[
+  {
+    "run_id": "01a26334-5152-75b6-bfd3-937a1020e16d",
+    "measurement_type": "simulated_estimate",
+    "scenario_name": "small_20x15_20tasks",
+    "seed": 1001,
+    "completed_tasks": 20,
+    "storage_utilization_pct": 66.17,
+    "constraint_violations": 0,
+    "estimated_efficiency_pct": 100.0,
+    "route_comparisons": [
+      {
+        "algorithm": "bfs",
+        "total_distance_m": 169.78,
+        "avg_distance_m": 8.49,
+        "total_explored_nodes": 1690,
+        "execution_duration_ms": 0.64
+      },
+      {
+        "algorithm": "dijkstra",
+        "total_distance_m": 169.78,
+        "avg_distance_m": 8.49,
+        "total_explored_nodes": 1728,
+        "execution_duration_ms": 0.668
+      },
+      {
+        "algorithm": "a_star",
+        "total_distance_m": 169.78,
+        "avg_distance_m": 8.49,
+        "total_explored_nodes": 598,
+        "execution_duration_ms": 0.293
+      }
+    ],
+    "placement_comparison": {
+      "run_id": "01a26334-5152-75b6-bfd3-93791d85104c",
+      "warehouse_id": "00000000-0000-0000-0000-000000000000",
+      "strategy": "genetic_algorithm",
+      "auto_applied": false,
+      "confirmation_required": true,
+      "baseline": {
+        "strategy": "deterministic_heuristic",
+        "estimated_retrieval_cost": 459.05,
+        "storage_utilization_pct": 66.17,
+        "objective_score": 0.692,
+        "constraint_violations": 0
+      },
+      "optimized": {
+        "strategy": "genetic_algorithm",
+        "estimated_retrieval_cost": 459.05,
+        "storage_utilization_pct": 66.17,
+        "objective_score": 0.692,
+        "constraint_violations": 0
+      },
+      "improvement_pct": 0.0,
+      "execution_duration_ms": 0.8140000000000001,
+      "recommendations": [
+        {
+          "product_id": "2edb241e-c03f-4f21-a8da-897e74f7820e",
+          "sku": "SIM-SKU-000",
+          "current_location_id": "1ab720df-f349-4631-8beb-c670c7ab6d4d",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=3.7, expiry_days=Some(112), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 5.78
+        },
+        {
+          "product_id": "6eab06f3-c03a-4093-a282-e7fcc419fd78",
+          "sku": "SIM-SKU-001",
+          "current_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=11.6, expiry_days=Some(69), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "9d855b55-ccf4-4764-a85c-3d124a4c8071",
+          "sku": "SIM-SKU-002",
+          "current_location_id": "2fb2d5ce-8fb9-43f0-a067-0f353949932d",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=6.4, expiry_days=Some(105), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 6.32
+        },
+        {
+          "product_id": "9a51a586-f222-43d5-9a78-589f75e33007",
+          "sku": "SIM-SKU-003",
+          "current_location_id": "eb1ee53d-d157-48ee-8887-5a30b999904f",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=7.3, expiry_days=Some(112), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 7.13
+        },
+        {
+          "product_id": "83135fef-5307-4f98-8d09-c2e3eed53626",
+          "sku": "SIM-SKU-004",
+          "current_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=1.9, expiry_days=Some(55), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "b0a58277-e74c-4be1-83ab-821d57173414",
+          "sku": "SIM-SKU-005",
+          "current_location_id": "46c74278-ca53-4ee9-a564-ac8af2164317",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=11.8, expiry_days=Some(101), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 11.16
+        },
+        {
+          "product_id": "8c392179-6249-4bf7-bb32-e9688c3e1c63",
+          "sku": "SIM-SKU-006",
+          "current_location_id": "b46dc803-fc73-4668-ad93-5ab4590ded17",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=10.2, expiry_days=Some(55), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 1.08
+        },
+        {
+          "product_id": "e11ef8b5-a36c-417e-967d-9bb91ebd06d3",
+          "sku": "SIM-SKU-007",
+          "current_location_id": "08647719-3699-4c3b-bbb4-3f9cbad2adc0",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=7.7, expiry_days=Some(83), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 10.73
+        },
+        {
+          "product_id": "94b0f891-6daf-41d2-87db-09ac7a7f720e",
+          "sku": "SIM-SKU-008",
+          "current_location_id": "1ab720df-f349-4631-8beb-c670c7ab6d4d",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=8.7, expiry_days=Some(106), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 6.74
+        },
+        {
+          "product_id": "8b1afd50-0807-454f-a22d-455b181bc19b",
+          "sku": "SIM-SKU-009",
+          "current_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=6.0, expiry_days=Some(82), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "908944bc-423e-4be6-bbca-51e18ce1787a",
+          "sku": "SIM-SKU-010",
+          "current_location_id": "2fb2d5ce-8fb9-43f0-a067-0f353949932d",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=6.5, expiry_days=Some(93), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 7.28
+        },
+        {
+          "product_id": "3a7af619-d5d9-4c5b-9bfe-120d46521115",
+          "sku": "SIM-SKU-011",
+          "current_location_id": "eb1ee53d-d157-48ee-8887-5a30b999904f",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=5.5, expiry_days=Some(38), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 6.17
+        },
+        {
+          "product_id": "3842a3ed-b521-422a-a4b3-7c4ca6aea973",
+          "sku": "SIM-SKU-012",
+          "current_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=2.4, expiry_days=Some(95), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "44c289fb-eded-47da-a6e0-b6eb5418113d",
+          "sku": "SIM-SKU-013",
+          "current_location_id": "46c74278-ca53-4ee9-a564-ac8af2164317",
+          "recommended_location_id": "b46dc803-fc73-4668-ad93-5ab4590ded17",
+          "recommended_location_code": "LOC-21",
+          "reason": "Assigned to LOC-21 (freq=1.1, expiry_days=Some(36), distance_to_dispatch=4.24m)",
+          "estimated_distance_saving_m": 10.08
+        },
+        {
+          "product_id": "0ff067df-b09b-41c1-802f-a785c2207f44",
+          "sku": "SIM-SKU-014",
+          "current_location_id": "b46dc803-fc73-4668-ad93-5ab4590ded17",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=2.4, expiry_days=Some(40), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 0.12
+        },
+        {
+          "product_id": "be568bfc-f516-4982-b18e-09ab0d86c6d9",
+          "sku": "SIM-SKU-015",
+          "current_location_id": "08647719-3699-4c3b-bbb4-3f9cbad2adc0",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=10.6, expiry_days=Some(13), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 10.73
+        },
+        {
+          "product_id": "2c7e6e3d-e991-45d7-9080-59fd5bb0fff3",
+          "sku": "SIM-SKU-016",
+          "current_location_id": "1ab720df-f349-4631-8beb-c670c7ab6d4d",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=9.0, expiry_days=Some(47), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 6.74
+        },
+        {
+          "product_id": "f2135b68-0eb6-4d46-8416-b0527bdcffad",
+          "sku": "SIM-SKU-017",
+          "current_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_id": "845d395d-153d-4f0f-8874-377f990a5b55",
+          "recommended_location_code": "LOC-1",
+          "reason": "Assigned to LOC-1 (freq=8.8, expiry_days=Some(71), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "7944854d-5e92-46a8-b26d-79a2e410edf6",
+          "sku": "SIM-SKU-018",
+          "current_location_id": "2fb2d5ce-8fb9-43f0-a067-0f353949932d",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=4.7, expiry_days=Some(73), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 6.32
+        },
+        {
+          "product_id": "d6198bda-4710-41ee-a5d4-d4dccaa497b0",
+          "sku": "SIM-SKU-019",
+          "current_location_id": "eb1ee53d-d157-48ee-8887-5a30b999904f",
+          "recommended_location_id": "2a65f35f-78a2-41a3-8af2-1507c4babdb3",
+          "recommended_location_code": "LOC-15",
+          "reason": "Assigned to LOC-15 (freq=3.7, expiry_days=Some(109), distance_to_dispatch=4.12m)",
+          "estimated_distance_saving_m": 6.17
+        }
+      ]
+    }
+  },
+  {
+    "run_id": "01a26334-517e-7692-8474-451b63ec30d0",
+    "measurement_type": "simulated_estimate",
+    "scenario_name": "medium_40x30_100tasks",
+    "seed": 2026,
+    "completed_tasks": 100,
+    "storage_utilization_pct": 89.08,
+    "constraint_violations": 0,
+    "estimated_efficiency_pct": 100.0,
+    "route_comparisons": [
+      {
+        "algorithm": "bfs",
+        "total_distance_m": 2414.39,
+        "avg_distance_m": 24.14,
+        "total_explored_nodes": 47990,
+        "execution_duration_ms": 13.078
+      },
+      {
+        "algorithm": "dijkstra",
+        "total_distance_m": 2412.0,
+        "avg_distance_m": 24.12,
+        "total_explored_nodes": 49267,
+        "execution_duration_ms": 18.894
+      },
+      {
+        "algorithm": "a_star",
+        "total_distance_m": 2412.0,
+        "avg_distance_m": 24.12,
+        "total_explored_nodes": 19185,
+        "execution_duration_ms": 8.203
+      }
+    ],
+    "placement_comparison": {
+      "run_id": "01a26334-517e-7692-8474-451af34ece46",
+      "warehouse_id": "00000000-0000-0000-0000-000000000000",
+      "strategy": "genetic_algorithm",
+      "auto_applied": false,
+      "confirmation_required": true,
+      "baseline": {
+        "strategy": "deterministic_heuristic",
+        "estimated_retrieval_cost": 2026.74,
+        "storage_utilization_pct": 89.08,
+        "objective_score": 0.838,
+        "constraint_violations": 0
+      },
+      "optimized": {
+        "strategy": "genetic_algorithm",
+        "estimated_retrieval_cost": 2026.74,
+        "storage_utilization_pct": 89.08,
+        "objective_score": 0.838,
+        "constraint_violations": 0
+      },
+      "improvement_pct": 0.0,
+      "execution_duration_ms": 1.9837000000000002,
+      "recommendations": [
+        {
+          "product_id": "00a07432-f5a2-42cc-a38f-8ead19c381fc",
+          "sku": "SIM-SKU-000",
+          "current_location_id": "09043a76-218e-48af-8c98-6c39609f8e16",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=3.1, expiry_days=Some(52), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 7.68
+        },
+        {
+          "product_id": "247ac100-adea-4fb9-895a-c263b71be789",
+          "sku": "SIM-SKU-001",
+          "current_location_id": "a78052fe-5bd1-4fbb-b3d0-dce59825743e",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=10.9, expiry_days=Some(59), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 11.16
+        },
+        {
+          "product_id": "0acc09fb-d287-49bc-82f2-6d575664857f",
+          "sku": "SIM-SKU-002",
+          "current_location_id": "eff35d91-f7a8-4426-abb1-e212f5600447",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=8.2, expiry_days=Some(102), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 14.26
+        },
+        {
+          "product_id": "3b39be4f-2278-44d9-b602-f715aec40182",
+          "sku": "SIM-SKU-003",
+          "current_location_id": "a1cad502-d0db-47c6-8537-0dcae5733bee",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=2.7, expiry_days=Some(72), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 26.12
+        },
+        {
+          "product_id": "2838a50f-45ca-4db7-bb2b-a18ef6f994fc",
+          "sku": "SIM-SKU-004",
+          "current_location_id": "6c0b1915-b74e-45e5-a29f-262c18472ec6",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=6.5, expiry_days=Some(85), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 10.77
+        },
+        {
+          "product_id": "aa438b3f-56e2-4341-954a-0d8142bc0002",
+          "sku": "SIM-SKU-005",
+          "current_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=5.6, expiry_days=Some(24), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "bbc4bc47-1e3c-4abd-8f98-17bfc9835eee",
+          "sku": "SIM-SKU-006",
+          "current_location_id": "78a5245b-a2d2-4e22-90b6-c6f88fe24233",
+          "recommended_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_code": "LOC-84",
+          "reason": "Assigned to LOC-84 (freq=1.1, expiry_days=Some(116), distance_to_dispatch=9.49m)",
+          "estimated_distance_saving_m": 20.21
+        },
+        {
+          "product_id": "86791c9e-85f4-41bc-91e3-5db02d1b8ffa",
+          "sku": "SIM-SKU-007",
+          "current_location_id": "e5d2f736-2ff3-45f6-b8a0-07fb2169fbb0",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=11.5, expiry_days=Some(82), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 24.41
+        },
+        {
+          "product_id": "98cf88c2-2e73-4c40-af2e-e79b5fda1eec",
+          "sku": "SIM-SKU-008",
+          "current_location_id": "8580eade-d308-47ab-8fcc-6959719032d9",
+          "recommended_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_code": "LOC-84",
+          "reason": "Assigned to LOC-84 (freq=1.5, expiry_days=Some(92), distance_to_dispatch=9.49m)",
+          "estimated_distance_saving_m": 17.97
+        },
+        {
+          "product_id": "0fdb7719-684c-4e56-b65d-07d02ce961a7",
+          "sku": "SIM-SKU-009",
+          "current_location_id": "b5ac4d3a-79af-4865-9aa7-c7393352aa18",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=11.2, expiry_days=Some(8), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 19.59
+        },
+        {
+          "product_id": "9cc08c4a-aa6d-4c5d-8b0d-058b71c1d3fd",
+          "sku": "SIM-SKU-010",
+          "current_location_id": "6e793a5e-9ede-4aeb-aa73-56778b8b21b8",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.8, expiry_days=Some(57), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 16.99
+        },
+        {
+          "product_id": "f8018a29-0e4d-45f7-acda-089fd05c296a",
+          "sku": "SIM-SKU-011",
+          "current_location_id": "541afe56-334c-4bbb-89f7-9a57f2ce070c",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=4.3, expiry_days=Some(9), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 4.46
+        },
+        {
+          "product_id": "e8213c1c-a9ac-4fdc-8a65-5ebe65b6438a",
+          "sku": "SIM-SKU-012",
+          "current_location_id": "e9e6f813-e237-49ec-baae-953e52489207",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=8.9, expiry_days=Some(53), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 14.09
+        },
+        {
+          "product_id": "a3e7f059-526d-433c-afe2-f867cedf9c59",
+          "sku": "SIM-SKU-013",
+          "current_location_id": "aeb96dd1-d0e1-40b9-b318-d6a99fc8c159",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=12.0, expiry_days=Some(58), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 33.93
+        },
+        {
+          "product_id": "01864bbe-d1fd-4def-b6fa-f543811b1c05",
+          "sku": "SIM-SKU-014",
+          "current_location_id": "ec388daa-72d7-450f-9797-1d84b31c64e3",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=7.2, expiry_days=Some(68), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 6.32
+        },
+        {
+          "product_id": "c483ff3c-4540-4aac-8c79-b9d231fdd40c",
+          "sku": "SIM-SKU-015",
+          "current_location_id": "30eb25bd-468c-4cc0-81b0-5c6bcfbe9e08",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.2, expiry_days=Some(35), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 31.71
+        },
+        {
+          "product_id": "470b8763-6483-4995-927f-24bf483fb6fb",
+          "sku": "SIM-SKU-016",
+          "current_location_id": "828d675d-8366-4280-87d4-54f485ba1d82",
+          "recommended_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_code": "LOC-84",
+          "reason": "Assigned to LOC-84 (freq=1.7, expiry_days=Some(52), distance_to_dispatch=9.49m)",
+          "estimated_distance_saving_m": 14.37
+        },
+        {
+          "product_id": "c77f79d5-167f-4ba2-947b-ca6ba09f176e",
+          "sku": "SIM-SKU-017",
+          "current_location_id": "cbe1ff44-3848-4253-ab11-80b72ae77c8d",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.7, expiry_days=Some(77), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 7.77
+        },
+        {
+          "product_id": "2e5ccae4-da6e-4e71-b888-e2e1ee1eed18",
+          "sku": "SIM-SKU-018",
+          "current_location_id": "079ce153-79ff-4994-abd5-bc649dfab8c6",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=2.6, expiry_days=Some(103), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 11.62
+        },
+        {
+          "product_id": "8fd37e2d-bed7-4c4a-a5f5-80fb474cb351",
+          "sku": "SIM-SKU-019",
+          "current_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_code": "LOC-84",
+          "reason": "Assigned to LOC-84 (freq=1.0, expiry_days=Some(15), distance_to_dispatch=9.49m)",
+          "estimated_distance_saving_m": -4.1
+        },
+        {
+          "product_id": "9ccba7c3-8c40-4e3a-81af-0929e9f54d68",
+          "sku": "SIM-SKU-020",
+          "current_location_id": "13cff15b-9091-4178-a887-001b94fb377f",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.9, expiry_days=Some(110), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 6.25
+        },
+        {
+          "product_id": "099a8559-b7fb-48e7-8a54-a0f65a75efd7",
+          "sku": "SIM-SKU-021",
+          "current_location_id": "08a8491e-47e0-4d39-8898-6439dc6f9c3f",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=8.1, expiry_days=Some(69), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 18.66
+        },
+        {
+          "product_id": "10c8ad66-17b9-459c-bf2e-c99d7dab4a8b",
+          "sku": "SIM-SKU-022",
+          "current_location_id": "e076e846-d239-4fda-967d-e29cc7430d77",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=12.0, expiry_days=Some(84), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 12.21
+        },
+        {
+          "product_id": "1cebd655-fbec-42d5-aeeb-b580d7b491e9",
+          "sku": "SIM-SKU-023",
+          "current_location_id": "0c43abfe-09a7-43c1-afce-e46c9c7edbfe",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=7.2, expiry_days=Some(113), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 34.43
+        },
+        {
+          "product_id": "fd626922-c703-42fd-bd58-ee09d9dd0178",
+          "sku": "SIM-SKU-024",
+          "current_location_id": "6c6d067d-7f87-4be2-a9ae-c35a5972c541",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=2.9, expiry_days=Some(82), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 8.04
+        },
+        {
+          "product_id": "effae9c6-4f9e-4368-83aa-ca0ff988cc63",
+          "sku": "SIM-SKU-025",
+          "current_location_id": "99f652fe-4ab2-4732-9e68-9e4d458d5284",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=7.1, expiry_days=Some(45), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 31.41
+        },
+        {
+          "product_id": "8838eb69-649c-4f88-838f-e8b9dfddfea2",
+          "sku": "SIM-SKU-026",
+          "current_location_id": "1318aa85-0c11-49b6-bcbd-cead7b7c9707",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.8, expiry_days=Some(87), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 13.59
+        },
+        {
+          "product_id": "b5306954-b805-4ca4-92da-2c40b9d96991",
+          "sku": "SIM-SKU-027",
+          "current_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.1, expiry_days=Some(64), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 1.78
+        },
+        {
+          "product_id": "f8e4c5ad-d122-405e-b602-a13d818c2799",
+          "sku": "SIM-SKU-028",
+          "current_location_id": "6cde8f7f-ea4e-4d9b-9a40-e1f0d07df477",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.6, expiry_days=Some(116), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 19.66
+        },
+        {
+          "product_id": "a5bcac70-f80e-4c96-b214-e94e6d487a6a",
+          "sku": "SIM-SKU-029",
+          "current_location_id": "0f2f40ef-da12-4e2f-b5b9-7b8a2df9ffb5",
+          "recommended_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_code": "LOC-84",
+          "reason": "Assigned to LOC-84 (freq=1.5, expiry_days=Some(112), distance_to_dispatch=9.49m)",
+          "estimated_distance_saving_m": 9.75
+        },
+        {
+          "product_id": "6b559296-b90d-4bf4-a5f6-3b57b255d176",
+          "sku": "SIM-SKU-030",
+          "current_location_id": "7d221122-b260-4b17-b72b-d2c70361b2b6",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=9.6, expiry_days=Some(58), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 21.41
+        },
+        {
+          "product_id": "5a751f87-b637-4134-a063-774155ca5747",
+          "sku": "SIM-SKU-031",
+          "current_location_id": "462a7688-aced-43a0-af88-432fb56083fb",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.0, expiry_days=Some(54), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 17.36
+        },
+        {
+          "product_id": "b275f88f-ee51-4253-9dee-f2fcd2510e15",
+          "sku": "SIM-SKU-032",
+          "current_location_id": "78cc1f0f-ba38-4b49-96f9-3e31bc9143c0",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=2.8, expiry_days=Some(64), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 29.17
+        },
+        {
+          "product_id": "5cad06b6-3723-432f-86a5-d9f641b13444",
+          "sku": "SIM-SKU-033",
+          "current_location_id": "ba135b10-4a1c-428e-afaa-fa2db92d405e",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=10.4, expiry_days=Some(60), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 24.41
+        },
+        {
+          "product_id": "6df804bd-9f04-4aa8-ab11-5fa48e99c6bf",
+          "sku": "SIM-SKU-034",
+          "current_location_id": "ae3eabd6-851f-4b36-8db0-40b32bed8fb7",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=7.0, expiry_days=Some(39), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 11.66
+        },
+        {
+          "product_id": "205d9cf4-b01e-474e-a138-c8d7012c7f58",
+          "sku": "SIM-SKU-035",
+          "current_location_id": "ed894d44-6f63-4051-a393-9911a7eab9ec",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.3, expiry_days=Some(109), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 9.69
+        },
+        {
+          "product_id": "7e29da7a-5277-41e4-8e0f-45cefecae62a",
+          "sku": "SIM-SKU-036",
+          "current_location_id": "39438b95-1830-43fc-b13d-f257b4a9c8ce",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=7.6, expiry_days=Some(3), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 23.98
+        },
+        {
+          "product_id": "af51fa52-85a3-441e-bb6f-2b97fa0afb48",
+          "sku": "SIM-SKU-037",
+          "current_location_id": "df6154d6-b456-4624-9e5a-b3b26f0ad19f",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=11.2, expiry_days=Some(5), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 36.21
+        },
+        {
+          "product_id": "1d4c3c7d-b963-42b7-839e-8ad09383ade8",
+          "sku": "SIM-SKU-038",
+          "current_location_id": "9c81952c-87bd-49f1-a776-463859e04af7",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=8.0, expiry_days=Some(71), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 13.85
+        },
+        {
+          "product_id": "101fda96-83b1-46c0-a5dc-a3c87e477379",
+          "sku": "SIM-SKU-039",
+          "current_location_id": "d722c781-3368-4bc3-a1dd-bd9520feb479",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.3, expiry_days=Some(60), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 9.98
+        },
+        {
+          "product_id": "d0542a37-048b-4a17-a8d3-43f3bc80c6aa",
+          "sku": "SIM-SKU-040",
+          "current_location_id": "38831110-b58d-4e9f-9d66-2145bdc9a272",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=5.1, expiry_days=Some(39), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 34.88
+        },
+        {
+          "product_id": "7efaab17-ff77-4656-b2b8-b62d41b46b52",
+          "sku": "SIM-SKU-041",
+          "current_location_id": "370c018c-5124-45f8-a229-adbfcf1ede25",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=5.6, expiry_days=Some(12), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 11.64
+        },
+        {
+          "product_id": "a4a7d661-13db-48da-a6c5-57de19abf15f",
+          "sku": "SIM-SKU-042",
+          "current_location_id": "41f68527-958e-4495-8696-6555acf1aab5",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=5.4, expiry_days=Some(73), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 4.22
+        },
+        {
+          "product_id": "eb59fea0-0ffe-4a60-9710-15bdde88c3e8",
+          "sku": "SIM-SKU-043",
+          "current_location_id": "bcd9486b-890c-4bec-8376-f283df3c9c95",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=2.0, expiry_days=Some(17), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 20.04
+        },
+        {
+          "product_id": "6201de34-b37a-4475-9871-af77ffbbaead",
+          "sku": "SIM-SKU-044",
+          "current_location_id": "800f235f-cc25-4050-99fc-a263639957ba",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=5.1, expiry_days=Some(76), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 16.01
+        },
+        {
+          "product_id": "32960d62-b56d-4f87-9367-9d9aaec288b7",
+          "sku": "SIM-SKU-045",
+          "current_location_id": "9f52f4c5-e2bc-40a0-b9eb-9e8a57f4465b",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=3.5, expiry_days=Some(19), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 4.1
+        },
+        {
+          "product_id": "337be759-4902-4a0d-af1f-9aaf65081bba",
+          "sku": "SIM-SKU-046",
+          "current_location_id": "4700a41d-e2d6-42fd-8079-3213e74b784c",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=5.3, expiry_days=Some(98), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 13.89
+        },
+        {
+          "product_id": "149b4451-47ff-4391-ac79-a4a01e8189ee",
+          "sku": "SIM-SKU-047",
+          "current_location_id": "ae1a7500-78a4-4e3e-9b07-1f5bcd0beca2",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=3.4, expiry_days=Some(41), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 15.92
+        },
+        {
+          "product_id": "4d160644-3772-49bc-895b-4d0a8999d521",
+          "sku": "SIM-SKU-048",
+          "current_location_id": "ce42ae38-34c4-49ac-a607-53aa3ef63545",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=9.5, expiry_days=Some(49), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 28.17
+        },
+        {
+          "product_id": "0f6963fe-3f8f-4ea9-8157-919615d05d2e",
+          "sku": "SIM-SKU-049",
+          "current_location_id": "99d1c953-ca89-4563-a386-04e0920f9dda",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=8.0, expiry_days=Some(110), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 24.85
+        },
+        {
+          "product_id": "38d750d1-52bf-447f-a1b5-8232cd5a8664",
+          "sku": "SIM-SKU-050",
+          "current_location_id": "2df99574-de6c-413d-9eb8-96ef62b0bc32",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=3.4, expiry_days=Some(34), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 8.79
+        },
+        {
+          "product_id": "ab708578-4586-4f40-9c25-8b3ba26357d7",
+          "sku": "SIM-SKU-051",
+          "current_location_id": "624b3207-3a2c-4d7e-b328-55781ce79c61",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.0, expiry_days=Some(22), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 38.0
+        },
+        {
+          "product_id": "b487e057-9385-4900-9422-1877b528a304",
+          "sku": "SIM-SKU-052",
+          "current_location_id": "3d5772f6-f910-4b9e-956d-a48260e6196b",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=2.1, expiry_days=Some(86), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 9.65
+        },
+        {
+          "product_id": "5d85ac09-d43b-440f-92d0-ea7c4da58066",
+          "sku": "SIM-SKU-053",
+          "current_location_id": "3e12c782-3d8e-436b-9c01-551870279cd2",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=7.2, expiry_days=Some(83), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 21.63
+        },
+        {
+          "product_id": "a9fd5898-80dd-423c-b338-979740a49266",
+          "sku": "SIM-SKU-054",
+          "current_location_id": "9912d2f4-339e-4e94-bd7f-4cc140ef785b",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=5.5, expiry_days=Some(32), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 18.38
+        },
+        {
+          "product_id": "ffe81f51-8992-4f69-8037-e5d524c2da85",
+          "sku": "SIM-SKU-055",
+          "current_location_id": "744614d0-4117-4176-8ea4-5b6cb359c07f",
+          "recommended_location_id": "6d6a3f95-8759-4817-9010-19d542b5b670",
+          "recommended_location_code": "LOC-119",
+          "reason": "Assigned to LOC-119 (freq=4.5, expiry_days=Some(113), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 5.57
+        },
+        {
+          "product_id": "a70358f6-db82-42a9-8972-4de429cbdf3c",
+          "sku": "SIM-SKU-056",
+          "current_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_id": "59d3327a-f1ef-4658-9f80-d8bb5dda82b9",
+          "recommended_location_code": "LOC-104",
+          "reason": "Assigned to LOC-104 (freq=6.3, expiry_days=Some(97), distance_to_dispatch=5.83m)",
+          "estimated_distance_saving_m": 0.0
+        },
+        {
+          "product_id": "5794f5df-2f93-4abf-b7ff-d99444d75695",
+          "sku": "SIM-SKU-057",
+          "current_location_id": "e7aaaa13-5d6b-46e6-ac0a-f014fba63059",
+          "recommended_location_id": "fa7f11fb-20fe-4980-88ed-7d1b66dac863",
+          "recommended_location_code": "LOC-33",
+          "reason": "Assigned to LOC-33 (freq=7.6, expiry_days=Some(108), distance_to_dispatch=5.39m)",
+          "estimated_distance_saving_m": 27.63
+        },
+        {
+          "product_id": "97bb127d-9255-4122-95b0-3c134bbf1543",
+          "sku": "SIM-SKU-058",
+          "current_location_id": "2008d3cb-8c2c-4334-8dfd-0fe67c51bb0c",
+          "recommended_location_id": "2538489c-8727-4a51-86bf-fe058797ceeb",
+          "recommended_location_code": "LOC-47",
+          "reason": "Assigned to LOC-47 (freq=3.9, expiry_days=Some(40), distance_to_dispatch=7.62m)",
+          "estimated_distance_saving_m": 18.56
+        },
+        {
+          "product_id": "8d2c4afa-d209-4e7f-81d4-5d3c541061ac",
+          "sku": "SIM-SKU-059",
+          "current_location_id": "61adcfae-4256-4d94-bfa9-e5db8bdaed74",
+          "recommended_location_id": "90a2c103-9130-4b89-afdc-152fb8240258",
+          "recommended_location_code": "LOC-8",
+          "reason": "Assigned to LOC-8 (freq=8.7, expiry_days=Some(57), distance_to_dispatch=3.61m)",
+          "estimated_distance_saving_m": 32.63
+        }
+      ]
+    }
+  },
+  {
+    "run_id": "01a26334-528f-7576-9bfe-39516c7d435e",
+    "measurement_type": "simulated_estimate",
+    "scenario_name": "large_60x40_250tasks",
+    "seed": 3099,
+    "completed_tasks": 250,
+    "storage_utilization_pct": 96.78,
+    "constraint_violations": 0,
+    "estimated_efficiency_pct": 100.0,
+    "route_comparisons": [
+      {
+        "algorithm": "bfs",
+        "total_distance_m": 10274.62,
+        "avg_distance_m": 41.1,
+        "total_explored_nodes": 307802,
+        "execution_duration_ms": 85.85
+      },
+      {
+        "algorithm": "dijkstra",
+        "total_distance_m": 10272.96,
+        "avg_distance_m": 41.09,
+        "total_explored_nodes": 310453,
+        "execution_duration_ms": 120.244
+      },
+      {
+        "algorithm": "a_star",
+        "total_distance_m": 10272.96,
+        "avg_distance_m": 41.09,
+        "total_explored_nodes": 132172,
+        "execution_duration_ms": 55.096
+      }
+    ],
+    "placement_comparison": {
+      "run_id": "01a26334-528f-7576-9bfe-395028db9939",
+      "warehouse_id": "00000000-0000-0000-0000-000000000000",
+      "strategy": "genetic_algorithm",
+      "auto_applied": false,
+      "confirmation_required": true,
+      "baseline": {
+        "strategy": "deterministic_heuristic",
+        "estimated_retrieval_cost": 6787.38,
+        "storage_utilization_pct": 96.78,
+        "objective_score": 0.816,
+        "constraint_violations": 0
+      },
+      "optimized": {
+        "strategy": "genetic_algorithm",
+        "estimated_retrieval_cost": 6787.38,
+        "storage_utilization_pct": 96.78,
+        "objective_score": 0.816,
+        "constraint_violations": 0
+      },
+      "improvement_pct": 0.0,
+      "execution_duration_ms": 3.3405,
+      "recommendations": [
+        {
+          "product_id": "3ad5cc03-a8e9-4937-bad6-06cdb21bc047",
+          "sku": "SIM-SKU-000",
+          "current_location_id": "f5183fbf-4163-4b5f-abe8-c4ab7f8abe01",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.6, expiry_days=Some(39), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 35.78
+        },
+        {
+          "product_id": "4bb34ea9-4a11-4430-b2b3-89d8844c66ff",
+          "sku": "SIM-SKU-001",
+          "current_location_id": "1c4bd663-d053-4510-9980-42a650f61342",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=6.3, expiry_days=Some(5), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 23.86
+        },
+        {
+          "product_id": "c1d4938d-f80f-4ff4-ac56-79a3b8ce7f73",
+          "sku": "SIM-SKU-002",
+          "current_location_id": "02ac43b8-756d-4b2f-85d2-a411475a736d",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=3.5, expiry_days=Some(16), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 44.48
+        },
+        {
+          "product_id": "7e0c1414-f9eb-4399-9adf-94dbee672574",
+          "sku": "SIM-SKU-003",
+          "current_location_id": "32663565-861d-4a6c-afc0-d4b4e8b33d0a",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=11.0, expiry_days=Some(81), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 43.12
+        },
+        {
+          "product_id": "407f6ee7-d4d0-4a55-afde-49011ff06853",
+          "sku": "SIM-SKU-004",
+          "current_location_id": "8ffa78b9-6118-4a28-8b21-c02927833049",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=6.9, expiry_days=Some(101), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 39.64
+        },
+        {
+          "product_id": "867cdd0d-2a9b-4441-b77a-9ef49cd805e4",
+          "sku": "SIM-SKU-005",
+          "current_location_id": "b5a2194b-5d93-4b30-a453-3b3897d28578",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=7.3, expiry_days=Some(14), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 41.44
+        },
+        {
+          "product_id": "4b34ef3a-a660-4026-a2d9-9d50e52da3f6",
+          "sku": "SIM-SKU-006",
+          "current_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=10.0, expiry_days=Some(29), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 9.37
+        },
+        {
+          "product_id": "fb231c61-0562-430d-9348-8b0642d0e704",
+          "sku": "SIM-SKU-007",
+          "current_location_id": "7a92829d-88db-44da-9456-6cae8b7b3dd7",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=10.8, expiry_days=Some(31), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 33.67
+        },
+        {
+          "product_id": "3855caa2-09f4-4ba6-a09d-2bfa05597f3c",
+          "sku": "SIM-SKU-008",
+          "current_location_id": "3d1b37ae-4301-4d91-b994-dfebbebb9a7e",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=10.0, expiry_days=Some(21), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 46.66
+        },
+        {
+          "product_id": "3a2d8c2a-a7a3-40c8-950c-92bc7199ad90",
+          "sku": "SIM-SKU-009",
+          "current_location_id": "56dd17d9-b496-4ce7-8406-a40e684b0c6b",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=7.8, expiry_days=Some(47), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 32.06
+        },
+        {
+          "product_id": "68597bf6-3dc5-4399-bed3-41f9c435ec02",
+          "sku": "SIM-SKU-010",
+          "current_location_id": "383b36b3-d264-4dd4-8993-7b841d0b3f18",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=2.2, expiry_days=Some(111), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 42.32
+        },
+        {
+          "product_id": "8714a3d4-d3f9-417b-a31a-2888eda1c39b",
+          "sku": "SIM-SKU-011",
+          "current_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=11.8, expiry_days=Some(26), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 5.89
+        },
+        {
+          "product_id": "7a63ee07-817a-4d7e-87fa-fb9173ceea0f",
+          "sku": "SIM-SKU-012",
+          "current_location_id": "a6e640e8-ed94-47e2-b4eb-a4b457de1ba2",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.2, expiry_days=Some(67), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 31.57
+        },
+        {
+          "product_id": "82afe525-19af-4a8b-bf65-dc0d0a64e7ee",
+          "sku": "SIM-SKU-013",
+          "current_location_id": "5440b8d8-dd16-4e45-856c-7d9471ad6b06",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=5.0, expiry_days=Some(25), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 35.35
+        },
+        {
+          "product_id": "2c1445de-67b7-43d8-ba6c-030fe2e7c79c",
+          "sku": "SIM-SKU-014",
+          "current_location_id": "4e3fccfc-fa6f-4b7c-8821-4bf6d219b16b",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=4.1, expiry_days=Some(82), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 16.62
+        },
+        {
+          "product_id": "c3a43940-3f69-42c2-b33a-384c75137e19",
+          "sku": "SIM-SKU-015",
+          "current_location_id": "04b6453f-e9ef-4ccd-a38e-097b1b3eb8e0",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=8.0, expiry_days=Some(16), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 32.05
+        },
+        {
+          "product_id": "dc555017-b5c5-412c-b93a-d4512a1cf4a1",
+          "sku": "SIM-SKU-016",
+          "current_location_id": "2c0519af-fdd9-47d2-b140-77cc549a90da",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.9, expiry_days=Some(86), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 30.06
+        },
+        {
+          "product_id": "edeb0bed-c1a1-4a0f-bfc5-6675cf735f8e",
+          "sku": "SIM-SKU-017",
+          "current_location_id": "69fa253d-303d-4f72-a807-3e664fc242cb",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=5.3, expiry_days=Some(40), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 44.77
+        },
+        {
+          "product_id": "04e9a5b9-b50e-4fc0-9952-4063e5c7a935",
+          "sku": "SIM-SKU-018",
+          "current_location_id": "9cc97503-4573-4825-9363-6753c336a751",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=3.1, expiry_days=Some(16), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 36.35
+        },
+        {
+          "product_id": "942e3752-551c-4909-9f99-3801e6e4db31",
+          "sku": "SIM-SKU-019",
+          "current_location_id": "fd9c7e76-2adf-4c9f-8986-f72f7671f389",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=11.8, expiry_days=Some(3), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 40.68
+        },
+        {
+          "product_id": "49bfee7f-931c-4a76-8654-de0b1c113407",
+          "sku": "SIM-SKU-020",
+          "current_location_id": "86830058-462e-4588-bcdf-f896198fde41",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=10.5, expiry_days=Some(83), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 39.19
+        },
+        {
+          "product_id": "951aba75-0180-4d78-bfee-06159e5c859b",
+          "sku": "SIM-SKU-021",
+          "current_location_id": "3904b077-5256-4071-a8ef-54caa785de8d",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.0, expiry_days=Some(119), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 1.52
+        },
+        {
+          "product_id": "b610492d-ae45-4dac-80a1-c6b1befc0dec",
+          "sku": "SIM-SKU-022",
+          "current_location_id": "899e120c-dbba-4b7c-9143-6ec4f3736cec",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=6.7, expiry_days=Some(106), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 26.24
+        },
+        {
+          "product_id": "937fc76e-ab15-452e-9cf9-6de5b3152a90",
+          "sku": "SIM-SKU-023",
+          "current_location_id": "4068403b-f125-48ee-87e3-82f95e87b4d0",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=2.0, expiry_days=Some(16), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 16.39
+        },
+        {
+          "product_id": "337d7791-a092-43c6-937a-f3d597b00bb7",
+          "sku": "SIM-SKU-024",
+          "current_location_id": "bd95d804-caf5-42c8-baa4-bef5904ff1da",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=11.7, expiry_days=Some(93), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 29.55
+        },
+        {
+          "product_id": "69f14c97-1276-4198-a83c-4fc375a86b84",
+          "sku": "SIM-SKU-025",
+          "current_location_id": "71dd3244-06dc-44d0-9c75-47c45c4f969c",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=2.4, expiry_days=Some(38), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 24.08
+        },
+        {
+          "product_id": "57dae779-8126-408a-85b0-f1d17fd133c7",
+          "sku": "SIM-SKU-026",
+          "current_location_id": "e3c4f3ee-7338-4fd6-bac6-05918788a703",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=4.6, expiry_days=Some(36), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 19.92
+        },
+        {
+          "product_id": "5880753d-a186-4f47-aeda-6f0a5308198a",
+          "sku": "SIM-SKU-027",
+          "current_location_id": "ca02ae87-b5d6-4e2e-8e7d-16a477ba64ce",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=6.3, expiry_days=Some(35), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 47.69
+        },
+        {
+          "product_id": "4fb498b4-3bbd-4da5-9940-fcf15f737e28",
+          "sku": "SIM-SKU-028",
+          "current_location_id": "e974720f-f602-464c-bf56-2fa85dc84507",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.9, expiry_days=Some(41), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 41.5
+        },
+        {
+          "product_id": "ef602f5f-cc4a-468b-9c75-45cadd07c098",
+          "sku": "SIM-SKU-029",
+          "current_location_id": "0d6c38b1-d9e9-4299-8c33-b0a92e21794f",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=3.5, expiry_days=Some(22), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 37.2
+        },
+        {
+          "product_id": "657dda28-c554-4c22-9382-451755823874",
+          "sku": "SIM-SKU-030",
+          "current_location_id": "365cf195-c0f2-479f-b192-7a70e3bc4c19",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=5.6, expiry_days=Some(10), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 10.03
+        },
+        {
+          "product_id": "af4c5721-9845-45af-ac32-748a7ab7ea10",
+          "sku": "SIM-SKU-031",
+          "current_location_id": "5a600cc8-a657-4b5a-9e5d-6c2191ce6414",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=8.5, expiry_days=Some(96), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 24.29
+        },
+        {
+          "product_id": "3ed9006b-3f65-4306-91cf-a7077a7aa4c1",
+          "sku": "SIM-SKU-032",
+          "current_location_id": "2305219c-6061-49cd-a121-82d7f63db785",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=10.0, expiry_days=Some(112), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 48.79
+        },
+        {
+          "product_id": "51711e46-c502-4a22-bfbe-7ac7197d6d8c",
+          "sku": "SIM-SKU-033",
+          "current_location_id": "95d77c75-002c-457f-9a1a-55f826372fc2",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=2.0, expiry_days=Some(119), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 23.76
+        },
+        {
+          "product_id": "d885a334-a004-45e2-bdfd-7b8eaea254cf",
+          "sku": "SIM-SKU-034",
+          "current_location_id": "bfad3ce7-1279-4b9e-aafe-dac2a61635be",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.3, expiry_days=Some(90), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 21.14
+        },
+        {
+          "product_id": "e08309ec-6f58-4ba9-8951-5d5df19addd5",
+          "sku": "SIM-SKU-035",
+          "current_location_id": "9eacab8f-fbea-4a80-a49c-ab3c749a57d9",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.2, expiry_days=Some(60), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 9.29
+        },
+        {
+          "product_id": "31939b86-2d6a-4ed9-9910-90e9b1cd452d",
+          "sku": "SIM-SKU-036",
+          "current_location_id": "aa28ffda-933e-4d23-a6d2-755912f21020",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=8.8, expiry_days=Some(49), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 16.33
+        },
+        {
+          "product_id": "136d3e56-fa3d-4248-9e60-7b213401c5d6",
+          "sku": "SIM-SKU-037",
+          "current_location_id": "b695efcb-48e7-4c9b-9109-a6401b64e6a0",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=2.2, expiry_days=Some(27), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 9.41
+        },
+        {
+          "product_id": "a0f305a5-b4c8-4d75-87fa-a8ff8359d582",
+          "sku": "SIM-SKU-038",
+          "current_location_id": "13a40ee8-3dd6-4ba8-93db-f4199dd2b642",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=10.4, expiry_days=Some(30), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 36.8
+        },
+        {
+          "product_id": "56971767-5667-43e0-baf8-e750e91aed8b",
+          "sku": "SIM-SKU-039",
+          "current_location_id": "164cf0c9-5995-4926-8f31-d1f1ef70df11",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.5, expiry_days=Some(97), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 39.9
+        },
+        {
+          "product_id": "f5c254c3-3ad6-4f48-a66d-38d355f60a96",
+          "sku": "SIM-SKU-040",
+          "current_location_id": "b2f7d5f2-2b0b-4a6f-b442-a3a909c4a416",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=3.2, expiry_days=Some(47), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 32.5
+        },
+        {
+          "product_id": "b6e3d2d3-2515-4c37-b647-6b53bae2a3bc",
+          "sku": "SIM-SKU-041",
+          "current_location_id": "4833cb75-130d-4694-bc42-b50c36a36d4a",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=5.6, expiry_days=Some(33), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 6.4
+        },
+        {
+          "product_id": "8cd15570-0c0b-4454-a018-66b980f7836a",
+          "sku": "SIM-SKU-042",
+          "current_location_id": "378dcdfc-d410-47da-911d-fdb5ceb2c47e",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=7.1, expiry_days=Some(96), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 18.61
+        },
+        {
+          "product_id": "aba8e220-9377-4001-b43f-2fc3704894af",
+          "sku": "SIM-SKU-043",
+          "current_location_id": "4684ad84-9658-4ad1-874a-4cdd036db3a6",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.0, expiry_days=Some(83), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 7.42
+        },
+        {
+          "product_id": "51b80c5d-32c9-4d4a-a9b0-99540ecded7e",
+          "sku": "SIM-SKU-044",
+          "current_location_id": "d044fe95-8466-4923-81fd-545ab922446e",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.1, expiry_days=Some(95), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 47.51
+        },
+        {
+          "product_id": "d34a41a3-614e-4ab4-aa2b-238d33038802",
+          "sku": "SIM-SKU-045",
+          "current_location_id": "a22ff434-e1f3-4554-b4ea-1db4079cc53f",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=6.8, expiry_days=Some(43), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 26.52
+        },
+        {
+          "product_id": "6fdbfaca-6bde-47ff-99ec-8118115e53ab",
+          "sku": "SIM-SKU-046",
+          "current_location_id": "5efb18d0-0074-4235-9138-2a2afd0f623a",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=5.3, expiry_days=Some(102), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 32.65
+        },
+        {
+          "product_id": "bf886003-2e71-4533-8d93-8d0903657097",
+          "sku": "SIM-SKU-047",
+          "current_location_id": "236ceff5-b245-4de5-bb7f-2a1a3a52b297",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.5, expiry_days=Some(71), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 19.55
+        },
+        {
+          "product_id": "5c3a4c15-ebba-4a9c-b8f4-84356c459ae4",
+          "sku": "SIM-SKU-048",
+          "current_location_id": "0113f2d3-4248-4b46-9d6a-eb18444e71e9",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=9.8, expiry_days=Some(66), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 31.26
+        },
+        {
+          "product_id": "6ae222f2-be3b-4a36-8b75-8eb1793b68a0",
+          "sku": "SIM-SKU-049",
+          "current_location_id": "b51280b5-b12b-483a-85c4-7e59c45befd1",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=1.7, expiry_days=Some(69), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 50.03
+        },
+        {
+          "product_id": "0f0accfa-3a7a-4224-bdaf-6c7f2bd136db",
+          "sku": "SIM-SKU-050",
+          "current_location_id": "cfab2327-c755-434d-9279-e1ee63b5c055",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.3, expiry_days=Some(31), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 50.22
+        },
+        {
+          "product_id": "355b8164-d63d-47de-a05a-3ebb44972f0b",
+          "sku": "SIM-SKU-051",
+          "current_location_id": "3a3478e0-7bef-4c1b-96f2-fb3a63fc667e",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=1.9, expiry_days=Some(62), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 42.04
+        },
+        {
+          "product_id": "1d23ae4f-d55f-46ad-8eba-ba6b57939aa9",
+          "sku": "SIM-SKU-052",
+          "current_location_id": "895ca80f-7163-4ad2-a3dc-ba61b8c165f9",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=6.9, expiry_days=Some(36), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 47.2
+        },
+        {
+          "product_id": "6d34de8e-93db-4500-803c-ff08d5497547",
+          "sku": "SIM-SKU-053",
+          "current_location_id": "3fa1a4aa-0d8e-40c8-9642-b90e5e3626a4",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.5, expiry_days=Some(45), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 0.11
+        },
+        {
+          "product_id": "4be95e90-44a2-4bcf-8af3-37002d8b7aee",
+          "sku": "SIM-SKU-054",
+          "current_location_id": "de2dc08b-c742-495f-8367-f81ca85fa2d7",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.0, expiry_days=Some(111), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 23.83
+        },
+        {
+          "product_id": "e9c21c9d-9de3-4028-bed2-324a33d7ea1e",
+          "sku": "SIM-SKU-055",
+          "current_location_id": "7c7da317-394d-40d5-b6d4-fdeb33364059",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.7, expiry_days=Some(44), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 11.48
+        },
+        {
+          "product_id": "080cdc7b-dbd4-40ad-a26d-500252552719",
+          "sku": "SIM-SKU-056",
+          "current_location_id": "357a7233-3d39-41e2-9563-2dec89a5e5d2",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.8, expiry_days=Some(39), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 43.44
+        },
+        {
+          "product_id": "ec244b68-6d6e-496a-9877-5b2efc653003",
+          "sku": "SIM-SKU-057",
+          "current_location_id": "567111c0-c74f-43f5-8b52-8f4133d8a2ef",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=5.2, expiry_days=Some(5), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 20.78
+        },
+        {
+          "product_id": "1dd6ca23-5821-480e-9014-a4e43834e596",
+          "sku": "SIM-SKU-058",
+          "current_location_id": "df812462-4888-466b-b22a-74e5b942a8bc",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=11.9, expiry_days=Some(73), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 6.21
+        },
+        {
+          "product_id": "1f702053-5aea-447e-a612-b529faea06b4",
+          "sku": "SIM-SKU-059",
+          "current_location_id": "55e810c5-737c-4379-a650-176b8108d958",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.9, expiry_days=Some(40), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 27.76
+        },
+        {
+          "product_id": "1e12efec-4b97-4c1f-9cd6-63bb94894c21",
+          "sku": "SIM-SKU-060",
+          "current_location_id": "bb966eca-1066-4200-941d-accada57f5ee",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.1, expiry_days=Some(79), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 31.4
+        },
+        {
+          "product_id": "0b459767-0094-40b6-a671-e8f49c43589c",
+          "sku": "SIM-SKU-061",
+          "current_location_id": "f499e64d-f1a0-4975-a290-0a1467a12270",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.5, expiry_days=Some(71), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 29.99
+        },
+        {
+          "product_id": "1428a133-0ee7-4133-8e34-506f3c1b6ded",
+          "sku": "SIM-SKU-062",
+          "current_location_id": "cef0574d-9671-4aa2-850a-90fb32e2f15d",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.5, expiry_days=Some(34), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 43.88
+        },
+        {
+          "product_id": "8cc01237-4d6e-432c-b8e7-e422f87c29a6",
+          "sku": "SIM-SKU-063",
+          "current_location_id": "6e468dcb-aac4-4576-bd57-6fb6a7646cdc",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=7.5, expiry_days=Some(47), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 17.75
+        },
+        {
+          "product_id": "ce3fc3df-6516-406e-bdc4-0d3816854974",
+          "sku": "SIM-SKU-064",
+          "current_location_id": "9df1096b-357b-40ea-93c1-8b3ac99dc4cc",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.7, expiry_days=Some(42), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 17.61
+        },
+        {
+          "product_id": "50e1f8dd-2cbd-48a9-a116-08a0c1f1bcb2",
+          "sku": "SIM-SKU-065",
+          "current_location_id": "20e39a90-08c8-4df1-9d71-e43ac886f5a9",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=0.6, expiry_days=Some(20), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 19.78
+        },
+        {
+          "product_id": "d46cfbdb-a686-49c5-a69e-682d05cd4f19",
+          "sku": "SIM-SKU-066",
+          "current_location_id": "258b4e99-50e9-4f70-a1cb-41b2d27eae40",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=6.6, expiry_days=Some(113), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 22.18
+        },
+        {
+          "product_id": "b576957e-8180-47f3-bfeb-d42ef7f22776",
+          "sku": "SIM-SKU-067",
+          "current_location_id": "6ed19ad6-705d-42a6-8e55-464fa95f1811",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=1.3, expiry_days=Some(26), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 29.51
+        },
+        {
+          "product_id": "8ec5606c-9660-4c62-9dce-f8b5f85c284d",
+          "sku": "SIM-SKU-068",
+          "current_location_id": "9698ef37-2bd7-489b-961a-8d06dd503039",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=9.0, expiry_days=Some(70), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 32.65
+        },
+        {
+          "product_id": "01f50cf3-7ca2-498b-a3f0-40fa52342d0a",
+          "sku": "SIM-SKU-069",
+          "current_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=7.3, expiry_days=Some(40), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": -8.02
+        },
+        {
+          "product_id": "f276c554-749f-40c8-92ea-1981780298c2",
+          "sku": "SIM-SKU-070",
+          "current_location_id": "0b6e234f-6871-4dc2-9838-90c0ffef7450",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=10.9, expiry_days=Some(109), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 46.03
+        },
+        {
+          "product_id": "e63e2eae-ba8e-488c-b211-a3248433e334",
+          "sku": "SIM-SKU-071",
+          "current_location_id": "b42f6b84-0bde-485a-94fd-89909db65aa2",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.8, expiry_days=Some(55), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 40.5
+        },
+        {
+          "product_id": "bff09032-2747-4e6b-b213-18c2ecd2c2f3",
+          "sku": "SIM-SKU-072",
+          "current_location_id": "0869d3d0-1305-4c09-91bf-85d8be3d886b",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=11.3, expiry_days=Some(73), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 29.58
+        },
+        {
+          "product_id": "4e20dfe9-cdbb-4991-b9ed-e95571bfb412",
+          "sku": "SIM-SKU-073",
+          "current_location_id": "3bb47951-1d3f-45f5-a3e2-3845cd5f072d",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.6, expiry_days=Some(32), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 3.78
+        },
+        {
+          "product_id": "8d0171d2-a77c-4072-b05c-c879f3a247d6",
+          "sku": "SIM-SKU-074",
+          "current_location_id": "18a12ee8-87ac-4b7f-b9b9-e44f1feb81cb",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=10.9, expiry_days=Some(102), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 33.9
+        },
+        {
+          "product_id": "98a43f86-b93a-4501-a614-348cca9d680c",
+          "sku": "SIM-SKU-075",
+          "current_location_id": "4468e352-05ca-4307-b091-c963012d3500",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=3.3, expiry_days=Some(25), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 42.58
+        },
+        {
+          "product_id": "669f529d-8656-4db6-8cdf-bfeeba0d2d62",
+          "sku": "SIM-SKU-076",
+          "current_location_id": "e4b15810-9b07-4544-8497-75694401ff34",
+          "recommended_location_id": "7180f4ac-0acc-4366-83c5-fc4a9a8253d6",
+          "recommended_location_code": "LOC-241",
+          "reason": "Assigned to LOC-241 (freq=3.0, expiry_days=Some(95), distance_to_dispatch=13.04m)",
+          "estimated_distance_saving_m": 24.97
+        },
+        {
+          "product_id": "6e3125fc-d131-4401-96e6-dde731f7d28c",
+          "sku": "SIM-SKU-077",
+          "current_location_id": "c2a07881-a938-4a7d-8fc0-18f61d675304",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=7.7, expiry_days=Some(6), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 57.25
+        },
+        {
+          "product_id": "a563bc66-d5ca-4054-a302-13ddb670b40b",
+          "sku": "SIM-SKU-078",
+          "current_location_id": "c30ceb55-8667-4736-9451-a66ef3844c29",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=10.9, expiry_days=Some(33), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 22.73
+        },
+        {
+          "product_id": "25ff7ea6-a7ad-41ec-b8fc-bf267f1032cf",
+          "sku": "SIM-SKU-079",
+          "current_location_id": "1d074696-4ad3-4442-9ab1-504d3aa963d9",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.6, expiry_days=Some(87), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 10.13
+        },
+        {
+          "product_id": "d71b56f9-6e8a-4b8d-a584-9147960d0425",
+          "sku": "SIM-SKU-080",
+          "current_location_id": "409bfae0-02e5-485f-9a7c-0ef277211de5",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=7.9, expiry_days=Some(102), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 52.11
+        },
+        {
+          "product_id": "34ec12f4-2769-4fe2-afe1-37ce38e44134",
+          "sku": "SIM-SKU-081",
+          "current_location_id": "d545ae8c-44e3-4b6d-a535-dc3d355b9eef",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=4.4, expiry_days=Some(101), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 50.56
+        },
+        {
+          "product_id": "8ed11499-674b-4e89-b633-87dfdf6bb402",
+          "sku": "SIM-SKU-082",
+          "current_location_id": "4e121e99-3656-42d2-be28-e2abb8c479c5",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=8.1, expiry_days=Some(87), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 47.29
+        },
+        {
+          "product_id": "b8110902-20f1-4c1c-bce3-b34e5dae5e65",
+          "sku": "SIM-SKU-083",
+          "current_location_id": "6f9cc7e3-f6be-467e-bac3-2efab7b40393",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=8.6, expiry_days=Some(38), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 34.11
+        },
+        {
+          "product_id": "61300a76-0dcf-4747-be57-c3b15dbb0f26",
+          "sku": "SIM-SKU-084",
+          "current_location_id": "2d8c42fd-67de-4d84-97cd-19c716ed31a8",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=4.6, expiry_days=Some(10), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 41.68
+        },
+        {
+          "product_id": "2a963bbf-22be-4f90-b477-8dbed40ecc13",
+          "sku": "SIM-SKU-085",
+          "current_location_id": "35a6d8a3-8e53-4eb7-836c-77a9a9823526",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=10.9, expiry_days=Some(11), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 40.4
+        },
+        {
+          "product_id": "021ced8b-d57b-43af-8feb-dbb40bc62e0b",
+          "sku": "SIM-SKU-086",
+          "current_location_id": "d275671f-5cfe-4e27-8ef0-d5a1d2a5cac6",
+          "recommended_location_id": "de6fe2ec-3c81-4423-b0ca-431abe6b66ad",
+          "recommended_location_code": "LOC-18",
+          "reason": "Assigned to LOC-18 (freq=10.7, expiry_days=Some(79), distance_to_dispatch=9.06m)",
+          "estimated_distance_saving_m": 25.96
+        },
+        {
+          "product_id": "3392dd4f-57ca-4e4f-9b39-9cb209242ae6",
+          "sku": "SIM-SKU-087",
+          "current_location_id": "86a9e41e-3fcc-49e2-a62a-60f1fe402e07",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=1.7, expiry_days=Some(51), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 26.68
+        },
+        {
+          "product_id": "90d1c492-770d-428f-9148-f551f94af8eb",
+          "sku": "SIM-SKU-088",
+          "current_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=10.9, expiry_days=Some(80), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 2.83
+        },
+        {
+          "product_id": "dc778a8e-0525-49ee-b4e1-7be8533811e4",
+          "sku": "SIM-SKU-089",
+          "current_location_id": "399bb65d-38cd-46a9-81aa-801d7bb00e2d",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=4.9, expiry_days=Some(109), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 52.47
+        },
+        {
+          "product_id": "14848c14-edf6-4c50-9191-63676a8b878f",
+          "sku": "SIM-SKU-090",
+          "current_location_id": "9fc46dac-7238-45bf-bccd-3b23c1a30c2a",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=9.6, expiry_days=Some(12), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 38.62
+        },
+        {
+          "product_id": "6afadde8-d750-4c08-8dca-a6482b1b20e3",
+          "sku": "SIM-SKU-091",
+          "current_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=0.6, expiry_days=Some(77), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": -2.16
+        },
+        {
+          "product_id": "6550beb9-aa43-4211-931a-0b4af281deeb",
+          "sku": "SIM-SKU-092",
+          "current_location_id": "c85753b5-bb0f-4aa1-9e65-80a77f7583bb",
+          "recommended_location_id": "5938f087-1885-4cd5-84c5-e4d1eee6187f",
+          "recommended_location_code": "LOC-157",
+          "reason": "Assigned to LOC-157 (freq=3.8, expiry_days=Some(92), distance_to_dispatch=12.73m)",
+          "estimated_distance_saving_m": 14.44
+        },
+        {
+          "product_id": "a7fb22ac-ba7b-4eb3-b484-807a6989ca2e",
+          "sku": "SIM-SKU-093",
+          "current_location_id": "e777ef46-4815-47e9-9f6e-6c5915c738a6",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=9.2, expiry_days=Some(81), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 34.39
+        },
+        {
+          "product_id": "d0a07935-91ab-4b73-a9d0-ae928ae714f4",
+          "sku": "SIM-SKU-094",
+          "current_location_id": "b48b02a5-ebe5-4446-bc88-0d48af90dd11",
+          "recommended_location_id": "b3606f68-9fa8-46dc-9928-bc15f3408f35",
+          "recommended_location_code": "LOC-237",
+          "reason": "Assigned to LOC-237 (freq=0.5, expiry_days=Some(117), distance_to_dispatch=13.34m)",
+          "estimated_distance_saving_m": 30.59
+        },
+        {
+          "product_id": "5b24704e-4519-4e7c-ac46-23ee2132e84d",
+          "sku": "SIM-SKU-095",
+          "current_location_id": "d6cb03ca-a868-4a26-8c04-27cfbb0f3ec9",
+          "recommended_location_id": "ca9913a6-2666-4b2b-963c-2cbda31e3fa1",
+          "recommended_location_code": "LOC-9",
+          "reason": "Assigned to LOC-9 (freq=4.2, expiry_days=Some(85), distance_to_dispatch=12.53m)",
+          "estimated_distance_saving_m": 21.91
+        },
+        {
+          "product_id": "1acec22b-7c79-4df1-be02-f662e339d356",
+          "sku": "SIM-SKU-096",
+          "current_location_id": "f25f22d7-5609-46ca-b93e-13c490250534",
+          "recommended_location_id": "f5751734-e936-45a6-8a8b-48c82a8d9a26",
+          "recommended_location_code": "LOC-186",
+          "reason": "Assigned to LOC-186 (freq=10.7, expiry_days=Some(73), distance_to_dispatch=9.90m)",
+          "estimated_distance_saving_m": 41.19
+        },
+        {
+          "product_id": "219f3e11-082c-41f2-8e2a-721d72ce564d",
+          "sku": "SIM-SKU-097",
+          "current_location_id": "b9039519-5413-43e5-bd2e-139311c7866e",
+          "recommended_location_id": "d7bd5c87-4780-4df2-aad2-18422eb67667",
+          "recommended_location_code": "LOC-191",
+          "reason": "Assigned to LOC-191 (freq=5.5, expiry_days=Some(23), distance_to_dispatch=11.40m)",
+          "estimated_distance_saving_m": 39.2
+        },
+        {
+          "product_id": "1dbecdaa-034f-40f3-94f9-1a290011e644",
+          "sku": "SIM-SKU-098",
+          "current_location_id": "742dec07-711b-49d8-bd8c-c63afe85e699",
+          "recommended_location_id": "ee69f574-060d-4a3d-9b4c-871af6965f44",
+          "recommended_location_code": "LOC-126",
+          "reason": "Assigned to LOC-126 (freq=11.7, expiry_days=Some(8), distance_to_dispatch=3.16m)",
+          "estimated_distance_saving_m": 17.45
+        },
+        {
+          "product_id": "1eb92d15-99d4-422b-aeb3-897f595e6c47",
+          "sku": "SIM-SKU-099",
+          "current_location_id": "9c3b6ffe-ed9d-45df-b185-c45ce7f9194c",
+          "recommended_location_id": "4d66dd12-e068-4b2d-9b39-6c13e6d7ba71",
+          "recommended_location_code": "LOC-168",
+          "reason": "Assigned to LOC-168 (freq=8.5, expiry_days=Some(116), distance_to_dispatch=11.18m)",
+          "estimated_distance_saving_m": 25.94
+        }
+      ]
+    }
+  }
+]

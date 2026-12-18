@@ -1,0 +1,16 @@
+[package]
+name = "simulation"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+optimization = { path = "../optimization" }
+pathfinding = { path = "../pathfinding" }
+rand.workspace = true
+rand_chacha.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+shared = { path = "../shared" }
+spatial = { path = "../spatial" }
+utoipa.workspace = true
+uuid.workspace = true

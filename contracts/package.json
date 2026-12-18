@@ -1,0 +1,11 @@
+{
+  "name": "@stockmind/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "generate:types": "bun run scripts/generate-ts-client.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.6.1"
+  }
+}

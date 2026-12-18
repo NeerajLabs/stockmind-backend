@@ -1,0 +1,41 @@
+{
+  "algorithm": "a_star",
+  "status": "found",
+  "layout_version": 3,
+  "warehouse_id": "01950f40-1000-7000-8000-000000000001",
+  "start": { "x": 2.0, "y": 0.0, "z": 2.0 },
+  "destination": {
+    "location_id": "01950f40-4000-7000-8000-000000000001",
+    "location_code": "A1-S1-B1",
+    "retrieval_position": { "x": 9.5, "y": 0.0, "z": 10.5 }
+  },
+  "path": [
+    { "x": 2.5, "y": 0.0, "z": 2.5 },
+    { "x": 3.5, "y": 0.0, "z": 3.5 },
+    { "x": 5.5, "y": 0.0, "z": 6.5 },
+    { "x": 7.5, "y": 0.0, "z": 9.5 },
+    { "x": 9.5, "y": 0.0, "z": 10.5 }
+  ],
+  "total_distance_m": 11.31,
+  "path_cost": 11.31,
+  "explored_nodes": 34,
+  "execution_duration_ms": 0.24,
+  "trace": [
+    {
+      "step": 0,
+      "current": { "floor": 0, "col": 2, "row": 2 },
+      "frontier_size": 1,
+      "explored_count": 1,
+      "newly_explored": [{ "floor": 0, "col": 2, "row": 2 }],
+      "frontier_snapshot": [{ "floor": 0, "col": 3, "row": 2 }, { "floor": 0, "col": 2, "row": 3 }]
+    },
+    {
+      "step": 1,
+      "current": { "floor": 0, "col": 3, "row": 3 },
+      "frontier_size": 5,
+      "explored_count": 2,
+      "newly_explored": [{ "floor": 0, "col": 3, "row": 3 }],
+      "frontier_snapshot": [{ "floor": 0, "col": 4, "row": 3 }, { "floor": 0, "col": 3, "row": 4 }]
+    }
+  ]
+}
